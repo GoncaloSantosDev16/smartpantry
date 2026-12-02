@@ -18,6 +18,15 @@ function criarRouter() {
   });
 }
 
+function selecionarFicheiro(wrapper, file) {
+  const input = wrapper.find('[data-testid="import-json-input"]');
+  Object.defineProperty(input.element, "files", {
+    value: [file],
+    configurable: true,
+  });
+  return input.trigger("change");
+}
+
 describe("SettingsView (SCRUM-141 & SCRUM-148)", () => {
   beforeEach(async () => {
     setActivePinia(createPinia());
@@ -137,5 +146,73 @@ describe("SettingsView (SCRUM-141 & SCRUM-148)", () => {
     const status = wrapper.find('[data-testid="export-status"]');
     expect(status.exists()).toBe(true);
     expect(status.text()).toContain("Não foi possível exportar");
+  });
+
+  it("apresenta erro de validação ao selecionar um ficheiro JSON inválido (SCRUM-172)", async () => {
+    const router = criarRouter();
+    await router.push("/definicoes");
+    await router.isReady();
+
+    const wrapper = mount(SettingsView, { global: { plugins: [router] } });
+    await flushPromises();
+
+    const invalidFile = new File(["{ invalido"], "corrompido.json", {
+      type: "application/json",
+    });
+    await selecionarFicheiro(wrapper, invalidFile);
+    await flushPromises();
+
+    const errorBanner = wrapper.find('[data-testid="import-error"]');
+    expect(errorBanner.exists()).toBe(true);
+    expect(errorBanner.text()).toContain("JSON inválido");
+    expect(wrapper.find('[data-testid="import-options-panel"]').exists()).toBe(
+      false,
+    );
+  });
+
+  it("valida um ficheiro JSON correto e mostra o painel de opções de importação (SCRUM-172)", async () => {
+    const router = criarRouter();
+    await router.push("/definicoes");
+    await router.isReady();
+
+    const wrapper = mount(SettingsView, { global: { plugins: [router] } });
+    await flushPromises();
+
+    const validPayload = {
+      app: "SmartPantry",
+      version: 1,
+      exportedAt: "2026-12-02T10:00:00.000Z",
+      indexedDB: {
+        profiles: [{ id: 1, name: "BackupFamilia", servings: 4 }],
+        pantry: [{ id: 1, name: "Massa", quantity: 2 }],
+      },
+      localStorage: {},
+    };
+    const validFile = new File(
+      [JSON.stringify(validPayload)],
+      "backup-valido.json",
+      { type: "application/json" },
+    );
+
+    await selecionarFicheiro(wrapper, validFile);
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="import-error"]').exists()).toBe(false);
+    const panel = wrapper.find('[data-testid="import-options-panel"]');
+    expect(panel.exists()).toBe(true);
+    expect(wrapper.find('[data-testid="import-summary"]').text()).toContain(
+      "backup-valido.json",
+    );
+    expect(wrapper.find('[data-testid="import-mode-overwrite"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-testid="import-mode-merge"]').exists()).toBe(
+      true,
+    );
+
+    await wrapper.find('[data-testid="cancel-import-btn"]').trigger("click");
+    expect(wrapper.find('[data-testid="import-options-panel"]').exists()).toBe(
+      false,
+    );
   });
 });
