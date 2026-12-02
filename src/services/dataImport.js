@@ -77,9 +77,11 @@ export function parseAndValidateBackup(rawText) {
   const profilesCount = Array.isArray(parsed.indexedDB.profiles)
     ? parsed.indexedDB.profiles.length
     : 0;
-  const pantryCount = Array.isArray(parsed.indexedDB.pantry)
-    ? parsed.indexedDB.pantry.length
-    : 0;
+  const pantryCount = Array.isArray(parsed.indexedDB.pantryItems)
+    ? parsed.indexedDB.pantryItems.length
+    : Array.isArray(parsed.indexedDB.pantry)
+      ? parsed.indexedDB.pantry.length
+      : 0;
 
   return {
     valid: true,
