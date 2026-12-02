@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { db } from '@/db'
-import { normalizeRecipe } from '@/services/recipeModel'
+import { normalizeRecipe, validateStructuredRecipe } from '@/services/recipeModel'
 
-// US-13 / SCRUM-96: livro de receitas guardadas. Usa a tabela `recipes` do Dexie
+// US-13 / SCRUM-96 / US-18: livro de receitas guardadas. Usa a tabela `recipes` do Dexie
 // (criada no TS-05), por isso não é preciso alterar o esquema da base de dados.
 
 // Carregamento em curso, partilhado por todas as chamadas (mesmo padrão do store de perfis)
@@ -55,8 +55,17 @@ export const useRecipesStore = defineStore('recipes', {
       }
     },
 
-    /** Abre uma receita para ver (sem guardar). Devolve false se for inválida. */
+    /**
+     * Abre uma receita para ver (sem guardar). Devolve false se for inválida.
+     * Para receitas geradas pela IA (`source === 'genai'`), valida também o esquema
+     * estruturado (tempos, doses, ingredientes quantificados e passos).
+     */
     openPreview(raw, { source } = {}) {
+      const effectiveSource = source ?? raw?.source
+      if (effectiveSource === 'genai' && !validateStructuredRecipe(raw).valid) {
+        this.preview = null
+        return false
+      }
       this.preview = normalizeRecipe(raw, { source })
       return this.preview !== null
     },

@@ -1,5 +1,7 @@
-// TS-04 / SCRUM-93: funções base para construir prompts formatados e validar a
-// resposta da IA. São funções puras (sem rede), por isso são fáceis de testar.
+// TS-04 / SCRUM-93 / US-18 (SCRUM-151): funções base para construir prompts formatados,
+// esquema estruturado (`responseSchema`) e validar a resposta da IA.
+// São funções puras (sem rede), por isso são fáceis de testar.
+import { normalizeRecipe, validateStructuredRecipe } from './recipeModel'
 
 // Formato de receita que pedimos à IA. O Modo Cozinha usa `steps[].timerSeconds`
 // para disparar os temporizadores e a Conclusão da refeição usa `ingredients`
@@ -17,6 +19,43 @@ export const RECIPE_JSON_SHAPE = `{
     { "text": "string", "timerSeconds": number ou null }
   ]
 }`
+
+// US-18 (SCRUM-151): esquema enviado ao Gemini (`generationConfig.responseSchema`)
+// para impor a estrutura com tempos, doses, ingredientes quantificados e passos.
+export const RECIPE_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  required: ['title', 'description', 'prepTimeMinutes', 'cookTimeMinutes', 'servings', 'ingredients', 'steps'],
+  properties: {
+    title: { type: 'STRING' },
+    description: { type: 'STRING' },
+    prepTimeMinutes: { type: 'INTEGER' },
+    cookTimeMinutes: { type: 'INTEGER' },
+    servings: { type: 'INTEGER' },
+    ingredients: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['name', 'quantity', 'unit'],
+        properties: {
+          name: { type: 'STRING' },
+          quantity: { type: 'NUMBER' },
+          unit: { type: 'STRING' },
+        },
+      },
+    },
+    steps: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['text', 'timerSeconds'],
+        properties: {
+          text: { type: 'STRING' },
+          timerSeconds: { type: 'INTEGER', nullable: true },
+        },
+      },
+    },
+  },
+}
 
 // Texto vindo do utilizador vai para dentro do prompt: tiramos quebras de linha
 // e limitamos o tamanho para um nome de ingrediente não conseguir "dar ordens" à IA.
@@ -79,60 +118,33 @@ function stripCodeFences(text) {
   return match ? match[1] : trimmed
 }
 
-const isPositive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0
-const nonEmptyString = (s) => typeof s === 'string' && s.trim().length > 0
-
 /**
- * Converte a resposta da IA numa receita validada.
- * Devolve { ok: true, recipe } ou { ok: false, reason }.
+ * Converte e valida estruturalmente a resposta da IA (tempos, doses, ingredientes e passos).
+ * Devolve { ok: true, recipe } ou { ok: false, reason, errors }.
  */
 export function parseRecipeResponse(text) {
   let data
   try {
     data = JSON.parse(stripCodeFences(text))
   } catch {
-    return { ok: false, reason: 'A resposta não é JSON válido.' }
+    return { ok: false, reason: 'A resposta não é JSON válido.', errors: ['A resposta não é JSON válido.'] }
   }
 
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    return { ok: false, reason: 'A resposta não é um objeto.' }
-  }
-  if (!nonEmptyString(data.title)) return { ok: false, reason: 'Falta o título.' }
-  if (!Array.isArray(data.ingredients) || data.ingredients.length === 0) {
-    return { ok: false, reason: 'Faltam os ingredientes.' }
-  }
-  if (!Array.isArray(data.steps) || data.steps.length === 0) {
-    return { ok: false, reason: 'Faltam os passos.' }
-  }
-
-  const ingredients = []
-  for (const i of data.ingredients) {
-    const quantity = i?.quantity === null || i?.quantity === undefined ? null : Number(i.quantity)
-    if (!nonEmptyString(i?.name) || (quantity !== null && !Number.isFinite(quantity))) {
-      return { ok: false, reason: 'Há um ingrediente inválido.' }
+  const validation = validateStructuredRecipe(data)
+  if (!validation.valid) {
+    return {
+      ok: false,
+      reason: validation.errors[0] ?? 'A receita não cumpre o esquema estruturado.',
+      errors: validation.errors,
     }
-    ingredients.push({ name: i.name.trim(), quantity, unit: nonEmptyString(i.unit) ? i.unit.trim() : '' })
   }
 
-  const steps = []
-  for (const s of data.steps) {
-    if (!nonEmptyString(s?.text)) return { ok: false, reason: 'Há um passo inválido.' }
-    const timer = Number(s.timerSeconds)
-    steps.push({ text: s.text.trim(), timerSeconds: isPositive(timer) ? Math.round(timer) : null })
+  const normalized = normalizeRecipe(data, { source: 'genai' })
+  if (!normalized) {
+    return { ok: false, reason: 'Não foi possível normalizar a receita.', errors: ['Não foi possível normalizar a receita.'] }
   }
 
-  const minutes = (n) => (Number.isFinite(Number(n)) && Number(n) >= 0 ? Math.round(Number(n)) : null)
-
-  return {
-    ok: true,
-    recipe: {
-      title: data.title.trim(),
-      description: nonEmptyString(data.description) ? data.description.trim() : '',
-      prepTimeMinutes: minutes(data.prepTimeMinutes),
-      cookTimeMinutes: minutes(data.cookTimeMinutes),
-      servings: isPositive(Number(data.servings)) ? Math.round(Number(data.servings)) : null,
-      ingredients,
-      steps,
-    },
-  }
+  // Mantém a estrutura canónica sem alterar os campos esperados pelos consumidores
+  const { source: _source, ...recipe } = normalized
+  return { ok: true, recipe }
 }

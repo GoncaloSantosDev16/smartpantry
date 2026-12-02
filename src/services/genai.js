@@ -1,4 +1,4 @@
-// TS-04: ponto único de comunicação com a API de IA generativa.
+// TS-04 & US-18 (SCRUM-151): ponto único de comunicação com a API de IA generativa.
 //   SCRUM-92: ficheiro global que gere a comunicação com a API
 //   SCRUM-93: construção dos prompts  -> ver genaiPrompts.js
 //   SCRUM-94: tratamento de erros (timeout, rede, limites, etc.)
@@ -10,7 +10,7 @@
 // Fornecedor por defeito: Google Gemini (REST). Para trocar de fornecedor, só é
 // preciso alterar buildRequest() e extractText() neste ficheiro.
 
-import { buildRecipePrompt, buildSystemPrompt, parseRecipeResponse } from './genaiPrompts'
+import { buildRecipePrompt, buildSystemPrompt, parseRecipeResponse, RECIPE_RESPONSE_SCHEMA } from './genaiPrompts'
 
 const DEFAULT_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta'
 // Os modelos do Gemini são retirados com frequência: se aparecer 'model-unavailable',
@@ -71,12 +71,13 @@ export function isGenAIConfigured() {
 
 // --- Fornecedor (Gemini) ------------------------------------------------------
 
-function buildRequest({ apiKey, model, baseUrl }, prompt, { systemInstruction, json, temperature }) {
+function buildRequest({ apiKey, model, baseUrl }, prompt, { systemInstruction, json, responseSchema, temperature }) {
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       temperature,
       ...(json ? { responseMimeType: 'application/json' } : {}),
+      ...(json && responseSchema ? { responseSchema } : {}),
     },
     ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
   }
@@ -139,7 +140,7 @@ function devMock(prompt, systemInstruction) {
 
 /**
  * Envia um prompt à IA e devolve o texto gerado.
- * Opções: systemInstruction, json (pede resposta JSON), temperature, timeoutMs,
+ * Opções: systemInstruction, json (pede resposta JSON), responseSchema, temperature, timeoutMs,
  *         signal (AbortSignal para cancelar), fetchImpl (para testes).
  * Devolve { status: 'ok', text } ou { status: 'error', code, message }.
  */
@@ -147,6 +148,7 @@ export async function generateText(prompt, options = {}) {
   const {
     systemInstruction,
     json = false,
+    responseSchema = null,
     temperature = 0.7,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     signal,
@@ -173,7 +175,7 @@ export async function generateText(prompt, options = {}) {
   }
 
   try {
-    const request = buildRequest(config, prompt, { systemInstruction, json, temperature })
+    const request = buildRequest(config, prompt, { systemInstruction, json, responseSchema, temperature })
     const res = await fetchImpl(request.url, {
       method: 'POST',
       headers: request.headers,
@@ -203,7 +205,7 @@ export async function generateText(prompt, options = {}) {
 }
 
 /**
- * GenAI Sous-Chef: gera uma receita original com as sobras e o perfil ativo.
+ * GenAI Sous-Chef: gera uma receita original estruturada e validada com as sobras e o perfil ativo.
  * ingredients = [{ name, quantity, unit }]
  * profile     = { servings, diets, allergies, excludedIngredients }
  * Devolve { status: 'ok', recipe } ou { status: 'error', code, message }.
@@ -215,6 +217,7 @@ export async function generateRecipe({ ingredients, profile } = {}, options = {}
     ...options,
     systemInstruction: buildSystemPrompt(),
     json: true,
+    responseSchema: RECIPE_RESPONSE_SCHEMA,
   })
   if (result.status === 'error') return result
 
