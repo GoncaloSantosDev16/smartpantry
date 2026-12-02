@@ -35,7 +35,7 @@
    <testCaseLink>
       <guid>94075b4f-ede4-4568-9b2e-6ec30b16f9a7</guid>
       <isReuseDriver>false</isReuseDriver>
-      <isRun>true</isRun>
+      <isRun>false</isRun>
       <testCaseId>Test Cases/TestesListaCompras/RunShoppingListFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
@@ -117,7 +117,18 @@
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>f0a94678-6fb3-4d89-b650-cf9cdd007a29</guid>
+      <guid>e19c01d0-c3a8-423c-961a-ae302e0cd720</guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>false</isRun>
+      <testCaseId>Test Cases/TestesResumoRefeicao/RunDeductPantryStockFeatures</testCaseId>
+      <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>47a0723b-5769-4038-95ba-dc46b5e25d74</guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>true</isRun>
+      <testCaseId>Test Cases/TestesSousChef/RunSousChefFeatures</testCaseId>
+      <guid>a576bfff-bd1d-49ec-a41b-a47c2099d7c4</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>false</isRun>
       <testCaseId>Test Cases/TestesResumoRefeicao/RunDeductPantryStockFeatures</testCaseId>
