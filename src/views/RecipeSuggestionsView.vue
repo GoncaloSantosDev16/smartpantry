@@ -18,6 +18,7 @@ import RecipeCard from "@/components/RecipeCard.vue";
 import PersonalFiltersToggle from "@/components/PersonalFiltersToggle.vue";
 import ShoppingListButton from "@/components/ShoppingListButton.vue";
 import ShoppingListDrawer from "@/components/ShoppingListDrawer.vue";
+import { useRecipesStore } from "@/stores/recipes";
 
 const profiles = useProfilesStore();
 const pantryStore = usePantryStore();
@@ -262,8 +263,6 @@ function search() {
         :saving="isRecipeSaving(card)"
         @add-to-pantry="addToPantry"
         @save="saveRecipe"
-        :saving="savingRecipeIds.has(String(card.id))"
-        @add-to-pantry="addToPantry"
       />
     </section>
   </div>
