@@ -3,6 +3,7 @@ import { computed, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import TagInput from "@/components/TagInput.vue";
 import { exportAllDataToJson } from "@/services/dataExport";
+import { readBackupFile } from "@/services/dataImport";
 import { useProfilesStore } from "@/stores/profiles";
 
 const router = useRouter();
@@ -21,6 +22,13 @@ const saving = ref(false);
 const exporting = ref(false);
 const exportStatus = ref("");
 const exportError = ref(false);
+
+const importInputRef = ref(null);
+const importError = ref("");
+const importSuccess = ref("");
+const pendingBackup = ref(null);
+const importMode = ref("merge");
+const importing = ref(false);
 
 const form = reactive({
   name: "",
@@ -106,6 +114,42 @@ async function handleExportJson() {
     console.error("Erro ao exportar dados:", err);
   } finally {
     exporting.value = false;
+  }
+}
+
+function triggerImportPicker() {
+  importInputRef.value?.click();
+}
+
+async function handleImportFileChange(event) {
+  const file = event.target?.files?.[0] ?? null;
+  importError.value = "";
+  importSuccess.value = "";
+  pendingBackup.value = null;
+
+  if (!file) return;
+
+  const result = await readBackupFile(file);
+  if (!result.valid) {
+    importError.value = result.error;
+    if (importInputRef.value) {
+      importInputRef.value.value = "";
+    }
+    return;
+  }
+
+  pendingBackup.value = {
+    filename: result.filename,
+    data: result.data,
+    summary: result.summary,
+  };
+}
+
+function cancelImport() {
+  pendingBackup.value = null;
+  importError.value = "";
+  if (importInputRef.value) {
+    importInputRef.value.value = "";
   }
 }
 </script>
@@ -329,28 +373,49 @@ async function handleExportJson() {
     </section>
 
     <section
-      class="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+      class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
       data-testid="backup-section"
     >
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-semibold text-gray-800">
             Dados e Cópia de Segurança
           </h2>
           <p class="text-xs text-gray-500">
-            Transfere uma cópia em JSON com a tua despensa, perfis e
+            Exporta ou restaura uma cópia em JSON com a tua despensa, perfis e
             preferências
           </p>
         </div>
-        <button
-          type="button"
-          class="shrink-0 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
-          :disabled="exporting"
-          data-testid="export-json-btn"
-          @click="handleExportJson"
-        >
-          {{ exporting ? "A exportar..." : "Exportar JSON" }}
-        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="shrink-0 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+            :disabled="exporting"
+            data-testid="export-json-btn"
+            @click="handleExportJson"
+          >
+            {{ exporting ? "A exportar..." : "Exportar JSON" }}
+          </button>
+
+          <button
+            type="button"
+            class="shrink-0 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-100"
+            data-testid="import-json-btn"
+            @click="triggerImportPicker"
+          >
+            Importar JSON
+          </button>
+
+          <input
+            ref="importInputRef"
+            type="file"
+            accept=".json,application/json"
+            class="hidden"
+            data-testid="import-json-input"
+            @change="handleImportFileChange"
+          />
+        </div>
       </div>
 
       <p
@@ -365,6 +430,94 @@ async function handleExportJson() {
       >
         {{ exportStatus }}
       </p>
+
+      <p
+        v-if="importError"
+        class="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+        data-testid="import-error"
+      >
+        {{ importError }}
+      </p>
+
+      <p
+        v-if="importSuccess"
+        class="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700"
+        data-testid="import-status"
+      >
+        {{ importSuccess }}
+      </p>
+
+      <div
+        v-if="pendingBackup"
+        class="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3"
+        data-testid="import-options-panel"
+      >
+        <p class="text-xs font-medium text-gray-700" data-testid="import-summary">
+          Ficheiro validado: <strong>{{ pendingBackup.filename }}</strong> ({{
+            pendingBackup.summary.profilesCount
+          }}
+          perfis, {{ pendingBackup.summary.pantryCount }} itens na despensa)
+        </p>
+
+        <div class="space-y-2 text-xs">
+          <label
+            class="flex cursor-pointer items-start gap-2 rounded-lg border border-gray-200 bg-white p-2.5"
+          >
+            <input
+              v-model="importMode"
+              type="radio"
+              value="merge"
+              data-testid="import-mode-merge"
+              class="mt-0.5"
+            />
+            <span>
+              <strong class="block text-gray-900">Combinar (Merge)</strong>
+              <span class="text-gray-500">
+                Mantém os dados atuais e adiciona novos registos sem duplicar
+              </span>
+            </span>
+          </label>
+
+          <label
+            class="flex cursor-pointer items-start gap-2 rounded-lg border border-gray-200 bg-white p-2.5"
+          >
+            <input
+              v-model="importMode"
+              type="radio"
+              value="overwrite"
+              data-testid="import-mode-overwrite"
+              class="mt-0.5"
+            />
+            <span>
+              <strong class="block text-gray-900"
+                >Substituir tudo (Overwrite)</strong
+              >
+              <span class="text-gray-500">
+                Apaga os dados locais atuais e restaura exatamente a cópia
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            data-testid="cancel-import-btn"
+            @click="cancelImport"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="rounded-lg bg-[#42b883] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#38a373] disabled:opacity-50"
+            :disabled="importing"
+            data-testid="confirm-import-btn"
+          >
+            Confirmar Importação
+          </button>
+        </div>
+      </div>
     </section>
   </main>
 </template>
