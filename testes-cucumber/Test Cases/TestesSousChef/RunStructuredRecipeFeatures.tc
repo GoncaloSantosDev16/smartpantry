@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>US-18 (SCRUM-150 / SCRUM-154) — Validação, apresentação e ações da receita estruturada</description>
+   <name>RunStructuredRecipeFeatures</name>
+   <tag>US-18,SCRUM-154</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>d724c714-d665-4f07-9980-5d6f7a22f08d</testCaseGuid>
+</TestCaseEntity>

@@ -1,8 +1,11 @@
 <script setup>
 // US-13: detalhes de uma receita (SCRUM-97) e botão "Guardar" (SCRUM-98).
-//   /recipes/:id      receita já guardada, lida do IndexedDB
-//   /recipes/preview  receita ainda não guardada (ex.: acabada de gerar pela IA)
+//   /receitas/:id      receita já guardada, lida do IndexedDB
+//   /receitas/preview  receita ainda não guardada (ex.: acabada de gerar pela IA)
 // US-15 (SCRUM-43): mostra quantas vezes a receita guardada já foi cozinhada.
+// US-14 (SCRUM-42): botão "📁 Coleções" para juntar/tirar a receita de coleções.
+// US-18 (SCRUM-152, SCRUM-153): apresenta tempos, doses e passos numerados validados
+// com ações Guardar / Cozinhar.
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useRecipesStore } from "@/stores/recipes";
@@ -15,6 +18,7 @@ import {
 import { mealSummaryRoute } from "@/services/mealSummary";
 import { formatTimesCooked, timesCookedCount } from "@/services/timesCooked";
 import CookingCarousel from "@/components/CookingCarousel.vue";
+import RecipeCollectionsButton from "@/components/RecipeCollectionsButton.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -128,6 +132,15 @@ function goBack() {
 
     <article v-else class="card flex flex-col gap-6">
       <header class="flex flex-col gap-3">
+        <div v-if="recipe.source === 'genai'" class="flex flex-wrap gap-2">
+          <span
+            class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800"
+            data-testid="recipe-source-genai"
+          >
+            ✨ Gerada pelo Sous-Chef
+          </span>
+        </div>
+
         <h1
           class="m-0 text-3xl font-extrabold text-gray-800"
           data-testid="recipe-title"
@@ -149,21 +162,28 @@ function goBack() {
           <li
             v-if="recipe.prepTimeMinutes != null"
             class="rounded-full bg-slate-100 px-3 py-1"
+            data-testid="recipe-prep-time"
           >
             Preparação: {{ formatDuration(recipe.prepTimeMinutes) }}
           </li>
           <li
             v-if="recipe.cookTimeMinutes != null"
             class="rounded-full bg-slate-100 px-3 py-1"
+            data-testid="recipe-cook-time"
           >
             Cozedura: {{ formatDuration(recipe.cookTimeMinutes) }}
           </li>
-          <li v-if="total" class="rounded-full bg-slate-100 px-3 py-1">
+          <li
+            v-if="total"
+            class="rounded-full bg-slate-100 px-3 py-1"
+            data-testid="recipe-total-time"
+          >
             Total: {{ total }}
           </li>
           <li
             v-if="recipe.servings"
             class="rounded-full bg-slate-100 px-3 py-1"
+            data-testid="recipe-servings"
           >
             {{ recipe.servings }} {{ recipe.servings === 1 ? "dose" : "doses" }}
           </li>
@@ -188,6 +208,7 @@ function goBack() {
             :data-count="timesCooked"
             >🍳 {{ formatTimesCooked(timesCooked) }}</span
           >
+          <RecipeCollectionsButton v-if="isSaved" :recipe-id="recipe.id" />
           <button
             v-else
             type="button"
@@ -221,10 +242,11 @@ function goBack() {
             <span
               v-if="formatQuantity(ingredient)"
               class="font-semibold text-[#33a06f]"
+              data-testid="recipe-ingredient-qty"
             >
               {{ formatQuantity(ingredient) }}
             </span>
-            <span>{{ ingredient.name }}</span>
+            <span data-testid="recipe-ingredient-name">{{ ingredient.name }}</span>
           </li>
         </ul>
       </section>
@@ -249,20 +271,29 @@ function goBack() {
         >
           Esta receita não tem passos.
         </p>
-        <ol v-else class="m-0 flex list-decimal flex-col gap-3 pl-6">
+        <ol v-else class="m-0 flex list-none flex-col gap-3 p-0">
           <li
             v-for="(step, index) in recipe.steps"
             :key="index"
+            class="flex items-start gap-3 rounded-lg bg-slate-50 px-3 py-2.5"
             data-testid="recipe-step"
           >
-            {{ step.text }}
             <span
-              v-if="step.timerSeconds"
-              class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700"
-              data-testid="recipe-step-timer"
+              class="mt-0.5 inline-flex shrink-0 items-center rounded-md bg-slate-800 px-2 py-0.5 text-xs font-bold text-white"
+              data-testid="recipe-step-number"
             >
-              ⏱ {{ formatTimer(step.timerSeconds) }}
+              Passo {{ index + 1 }}
             </span>
+            <div class="flex-1">
+              <span data-testid="recipe-step-text">{{ step.text }}</span>
+              <span
+                v-if="step.timerSeconds"
+                class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700"
+                data-testid="recipe-step-timer"
+              >
+                ⏱ {{ formatTimer(step.timerSeconds) }}
+              </span>
+            </div>
           </li>
         </ol>
       </section>

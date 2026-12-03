@@ -353,3 +353,24 @@ describe("US-15: contador de vezes que a receita foi cozinhada", () => {
     );
   });
 });
+
+describe("US-14: botão Coleções no detalhe", () => {
+  it("aparece nas receitas guardadas e não na pré-visualização", async () => {
+    const id = await db.recipes.add({
+      ...DEMO_RECIPE,
+      savedAt: "2026-12-03T10:00:00.000Z",
+      timesCooked: 0,
+    });
+    const guardada = await open(`/receitas/${id}`);
+    expect(byId(guardada.wrapper, "recipe-collections-button").exists()).toBe(
+      true,
+    );
+
+    const preview = await open("/receitas/preview", (store) =>
+      store.openPreview(DEMO_RECIPE),
+    );
+    expect(byId(preview.wrapper, "recipe-collections-button").exists()).toBe(
+      false,
+    );
+  });
+});
