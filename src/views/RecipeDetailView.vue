@@ -3,6 +3,7 @@
 //   /receitas/:id      receita já guardada, lida do IndexedDB
 //   /receitas/preview  receita ainda não guardada (ex.: acabada de gerar pela IA)
 // US-15 (SCRUM-43): mostra quantas vezes a receita guardada já foi cozinhada.
+// US-14 (SCRUM-42): botão "📁 Coleções" para juntar/tirar a receita de coleções.
 // US-18 (SCRUM-152, SCRUM-153): apresenta tempos, doses e passos numerados validados
 // com ações Guardar / Cozinhar.
 import { computed, ref, watch } from "vue";
@@ -17,6 +18,7 @@ import {
 import { mealSummaryRoute } from "@/services/mealSummary";
 import { formatTimesCooked, timesCookedCount } from "@/services/timesCooked";
 import CookingCarousel from "@/components/CookingCarousel.vue";
+import RecipeCollectionsButton from "@/components/RecipeCollectionsButton.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -206,6 +208,7 @@ function goBack() {
             :data-count="timesCooked"
             >🍳 {{ formatTimesCooked(timesCooked) }}</span
           >
+          <RecipeCollectionsButton v-if="isSaved" :recipe-id="recipe.id" />
           <button
             v-else
             type="button"

@@ -141,3 +141,46 @@ describe('US-15: contador nos cartões das receitas guardadas', () => {
     expect(byId(wrapper, 'recipe-card-times-cooked').text()).toContain('Ainda não cozinhada')
   })
 })
+
+describe('US-14: filtrar as receitas guardadas por coleção', () => {
+  it('mostra só as receitas da coleção escolhida e "Todas" volta a mostrar tudo', async () => {
+    await seed('Antiga', '2026-11-01T10:00:00.000Z')
+    const omelete = await seed('Omelete', '2026-11-02T10:00:00.000Z')
+    await db.collections.add({ name: 'Jantares', recipeIds: [omelete] })
+    const { wrapper } = await open()
+    await vi.waitFor(() => expect(wrapper.findAll('[data-testid="collection-filter"]')).toHaveLength(1))
+
+    await wrapper.find('[data-testid="collection-filter"]').trigger('click')
+    expect(wrapper.findAll('[data-testid="recipe-card-title"]').map((t) => t.text())).toEqual(['Omelete'])
+
+    await byId(wrapper, 'collection-filter-all').trigger('click')
+    expect(cards(wrapper)).toHaveLength(2)
+  })
+
+  it('uma coleção vazia mostra a mensagem própria', async () => {
+    await seed('Antiga', '2026-11-01T10:00:00.000Z')
+    await db.collections.add({ name: 'Vazia', recipeIds: [] })
+    const { wrapper } = await open()
+    await vi.waitFor(() => expect(wrapper.findAll('[data-testid="collection-filter"]')).toHaveLength(1))
+
+    await wrapper.find('[data-testid="collection-filter"]').trigger('click')
+    expect(byId(wrapper, 'collection-empty').exists()).toBe(true)
+    expect(cards(wrapper)).toHaveLength(0)
+  })
+
+  it('cada cartão mostra as coleções da receita', async () => {
+    const omelete = await seed('Omelete', '2026-11-02T10:00:00.000Z')
+    await db.collections.add({ name: 'Jantares', recipeIds: [omelete] })
+    await db.collections.add({ name: 'Vegetariano', recipeIds: [omelete] })
+    const { wrapper } = await open()
+
+    await vi.waitFor(() =>
+      expect(byId(wrapper, 'recipe-card-collections').text()).toContain('Jantares, Vegetariano'),
+    )
+  })
+
+  it('sem receitas guardadas não mostra a barra de coleções', async () => {
+    const { wrapper } = await open()
+    expect(byId(wrapper, 'collections-bar').exists()).toBe(false)
+  })
+})
