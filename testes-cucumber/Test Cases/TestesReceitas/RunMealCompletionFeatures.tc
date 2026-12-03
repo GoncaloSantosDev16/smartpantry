@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>US-23 (SCRUM-163 / SCRUM-166) — Guardar receita e incrementar contador ao concluir</description>
+   <name>RunMealCompletionFeatures</name>
+   <tag>US-23,SCRUM-166</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>77e1feec-6f07-428d-8f17-01347c6582f1</testCaseGuid>
+</TestCaseEntity>

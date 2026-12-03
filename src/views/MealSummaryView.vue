@@ -3,11 +3,14 @@
 //   /receitas/:id/resumo       receita guardada
 //   /receitas/preview/resumo   receita ainda não guardada (ex.: gerada pela IA)
 // O utilizador confirma ou ajusta o que gastou; ao confirmar, a despensa é descontada.
+// US-22 — Mostrar alterações na despensa (SCRUM-135) e opção "Saltar" (SCRUM-136).
+// US-23 — Guardar receita opcionalmente (SCRUM-164) e incrementar contador ao concluir (SCRUM-165).
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePantryStore } from '@/stores/pantry'
 import { useRecipesStore } from '@/stores/recipes'
 import { formatQuantity } from '@/services/recipeModel'
+import { countCooked, saveRecipeOnFinish } from '@/services/mealCompletion'
 import {
   buildConsumptionSummary,
   describeConsumption,
@@ -29,6 +32,14 @@ const saving = ref(false)
 const saveError = ref('')
 const changes = ref([]) // US-22: o que mudou na despensa depois de confirmar
 
+// US-23: ao concluir, guardar a receita (se ainda não estiver) e contar mais uma vez cozinhada
+const saveOnFinish = ref(true)
+const stockUpdated = ref(false)
+const cookedCounted = ref(false)
+const savedNow = ref(false)
+const timesCooked = ref(null)
+const isUnsaved = computed(() => recipe.value?.id === undefined)
+
 const errors = computed(() => Object.fromEntries(lines.value.map((l) => [l.key, validateConsumedLine(l)])))
 const hasErrors = computed(() => Object.values(errors.value).some(Boolean))
 const usedCount = computed(() => lines.value.filter((l) => l.included).length)
@@ -37,13 +48,19 @@ const canConfirm = computed(() => !saving.value && !hasErrors.value && lines.val
 async function load() {
   status.value = 'loading'
   saveError.value = ''
+  changes.value = []
+  saveOnFinish.value = true
+  stockUpdated.value = false
+  cookedCounted.value = false
+  savedNow.value = false
+  timesCooked.value = null
 
   let found = null
   if (route.name === 'meal-summary-preview') {
     found = recipes.preview
   } else {
     const id = Number(route.params.id)
-    found = Number.isInteger(id) ? await recipes.getById(id) : null
+    found = Number.isInteger(id) && id > 0 ? await recipes.getById(id) : null
   }
   if (!found) {
     status.value = 'not-found'
@@ -65,10 +82,25 @@ async function confirm() {
   saving.value = true
   saveError.value = ''
   try {
-    const operations = planConsumption(lines.value, pantry.items)
-    changes.value = describeConsumption(operations, pantry.items)
-    await pantry.consumeItems(operations)
-    await recipes.markCooked(recipe.value.id)
+    // 1) Guardar a receita primeiro: se algo falhar a seguir, "tentar novamente" não a duplica.
+    const finished = await saveRecipeOnFinish(recipes, recipe.value, { save: saveOnFinish.value })
+    recipe.value = finished.recipe
+    savedNow.value = savedNow.value || finished.savedNow
+
+    // 2) Descontar a despensa (uma só vez, mesmo que se tente novamente).
+    if (!stockUpdated.value) {
+      const operations = planConsumption(lines.value, pantry.items)
+      changes.value = describeConsumption(operations, pantry.items)
+      await pantry.consumeItems(operations)
+      stockUpdated.value = true
+    }
+
+    // 3) Contar mais uma vez cozinhada (uma só vez, apenas em receitas guardadas).
+    if (!cookedCounted.value) {
+      timesCooked.value = await countCooked(recipes, recipe.value)
+      cookedCounted.value = true
+    }
+
     status.value = 'done'
   } catch (error) {
     console.error('Erro ao atualizar a despensa:', error)
@@ -78,14 +110,22 @@ async function confirm() {
   }
 }
 
-// US-22 / SCRUM-136 — "Saltar": conclui a refeição sem mexer na despensa.
-// Funciona mesmo com quantidades inválidas ou sem ingredientes na despensa.
+// US-22 / SCRUM-136 + US-23 — "Saltar": conclui a refeição sem mexer na despensa,
+// mas guarda a receita (se o utilizador quiser) e incrementa o contador de vezes cozinhada.
 async function skip() {
   if (saving.value) return
   saving.value = true
   saveError.value = ''
   try {
-    await recipes.markCooked(recipe.value.id)
+    const finished = await saveRecipeOnFinish(recipes, recipe.value, { save: saveOnFinish.value })
+    recipe.value = finished.recipe
+    savedNow.value = savedNow.value || finished.savedNow
+
+    if (!cookedCounted.value) {
+      timesCooked.value = await countCooked(recipes, recipe.value)
+      cookedCounted.value = true
+    }
+
     status.value = 'skipped'
   } catch (error) {
     console.error('Erro ao concluir a refeição:', error)
@@ -126,6 +166,12 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
       <p class="m-0 text-4xl">✅</p>
       <h1 class="m-0 text-2xl font-extrabold text-gray-800">Despensa atualizada</h1>
       <p class="m-0 text-gray-500">Descontámos os ingredientes que usaste em «{{ recipe.title }}».</p>
+      <p v-if="savedNow" class="m-0 font-semibold text-[#33a06f]" data-testid="meal-summary-saved">
+        ✓ Receita guardada nas receitas guardadas
+      </p>
+      <p v-if="timesCooked !== null" class="m-0 text-sm text-gray-500" data-testid="meal-summary-times">
+        {{ timesCooked === 1 ? 'Cozinhaste esta receita 1 vez.' : `Cozinhaste esta receita ${timesCooked} vezes.` }}
+      </p>
       <ul v-if="changes.length" class="m-0 flex w-full list-none flex-col gap-1 p-0 text-left text-sm" data-testid="stock-changes">
         <li
           v-for="change in changes"
@@ -142,6 +188,14 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
           </span>
         </li>
       </ul>
+      <RouterLink
+        v-if="recipe.id !== undefined"
+        :to="{ name: 'recipe-detail', params: { id: recipe.id } }"
+        class="font-semibold text-[#33a06f]"
+        data-testid="meal-summary-open-recipe"
+      >
+        Ver receita guardada
+      </RouterLink>
       <RouterLink to="/" class="btn-primary no-underline" data-testid="meal-summary-home">Ver despensa</RouterLink>
     </div>
 
@@ -149,6 +203,20 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
       <p class="m-0 text-4xl">🍽️</p>
       <h1 class="m-0 text-2xl font-extrabold text-gray-800">Bom apetite!</h1>
       <p class="m-0 text-gray-500">A despensa não foi alterada.</p>
+      <p v-if="savedNow" class="m-0 font-semibold text-[#33a06f]" data-testid="meal-summary-saved">
+        ✓ Receita guardada nas receitas guardadas
+      </p>
+      <p v-if="timesCooked !== null" class="m-0 text-sm text-gray-500" data-testid="meal-summary-times">
+        {{ timesCooked === 1 ? 'Cozinhaste esta receita 1 vez.' : `Cozinhaste esta receita ${timesCooked} vezes.` }}
+      </p>
+      <RouterLink
+        v-if="recipe.id !== undefined"
+        :to="{ name: 'recipe-detail', params: { id: recipe.id } }"
+        class="font-semibold text-[#33a06f]"
+        data-testid="meal-summary-open-recipe"
+      >
+        Ver receita guardada
+      </RouterLink>
       <RouterLink to="/" class="btn-primary no-underline" data-testid="meal-summary-home">Ver despensa</RouterLink>
     </div>
 
@@ -230,6 +298,19 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
       </section>
 
       <footer class="flex flex-col gap-2">
+        <label
+          v-if="isUnsaved"
+          class="flex cursor-pointer items-center gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm text-gray-700"
+          data-testid="save-on-finish-option"
+        >
+          <input
+            v-model="saveOnFinish"
+            type="checkbox"
+            class="h-5 w-5 shrink-0 cursor-pointer accent-[#33a06f]"
+            data-testid="save-on-finish"
+          />
+          Guardar esta receita nas receitas guardadas
+        </label>
         <button
           type="button"
           class="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
