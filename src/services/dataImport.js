@@ -1,3 +1,6 @@
+import { db } from "@/db";
+
+const APP_STORAGE_PREFIX = "smartpantry.";
 const SUPPORTED_VERSIONS = [1];
 
 function isPlainObject(value) {
@@ -131,5 +134,51 @@ export async function readBackupFile(file) {
       valid: false,
       error: "Não foi possível ler o ficheiro selecionado.",
     };
+  }
+}
+function validateBackupObject(backupData) {
+  if (!isPlainObject(backupData)) {
+    throw new Error("Esquema inválido: dados de cópia de segurança incorretos.");
+  }
+  const check = parseAndValidateBackup(JSON.stringify(backupData));
+  if (!check.valid) {
+    throw new Error(check.error);
+  }
+  return check.data;
+}
+
+/**
+ * SCRUM-173 — Substitui integralmente os dados locais pelos da cópia de segurança,
+ * preservando os IDs originais via bulkPut para manter intactas as referências
+ * entre collections.recipeIds e recipes, bem como smartpantry.activeProfileId.
+ */
+export async function importBackupOverwrite(backupData) {
+  const validBackup = validateBackupObject(backupData);
+
+  await db.transaction("rw", db.tables, async () => {
+    for (const table of db.tables) {
+      await table.clear();
+      const rows = validBackup.indexedDB[table.name];
+      if (Array.isArray(rows) && rows.length > 0) {
+        await table.bulkPut(rows);
+      }
+    }
+  });
+
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(APP_STORAGE_PREFIX)) {
+      keysToRemove.push(key);
+    }
+  }
+  for (const key of keysToRemove) {
+    localStorage.removeItem(key);
+  }
+
+  for (const [key, value] of Object.entries(validBackup.localStorage)) {
+    if (key.startsWith(APP_STORAGE_PREFIX) && typeof value === "string") {
+      localStorage.setItem(key, value);
+    }
   }
 }
