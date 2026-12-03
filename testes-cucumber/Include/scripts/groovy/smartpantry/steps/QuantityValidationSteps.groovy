@@ -73,6 +73,19 @@ public class QuantityValidationSteps {
 
     // ------------------------------------------------------- product form
 
+    @When("^I choose the product unit \"([^\"]*)\"\$")
+    public void escolherUnidadeProduto(String unidade) {
+        mudarCampo('select-unit', unidade)
+    }
+
+    @Then("^the product quantity field shows \"([^\"]*)\"\$")
+    public void campoQuantidadeProduto(String esperado) {
+        String valor = WebUI.getAttribute(Suporte.porTestId('input-quantity'), 'value')
+        if (Double.parseDouble(valor) != Double.parseDouble(esperado)) {
+            KeywordUtil.markFailed("Expected the quantity field to show " + esperado + " but it shows " + valor + ".")
+        }
+    }
+
     @Then("^the browser rejects the product quantity because it is \"(below the minimum|not a valid step)\"\$")
     public void quantidadeProdutoRejeitada(String motivo) {
         verificarRejeitado('input-quantity', motivo)

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { lookupProduct } from '@/services/productsApi'
 import { searchRecipes } from '@/services/recipesApi'
 import BarcodeScanner from '@/components/BarcodeScanner.vue'
@@ -26,6 +26,13 @@ const newItemUnit = ref('un')
 const newItemCategory = ref('Other')
 const newItemExpiration = ref('') // US-06: AAAA-MM-DD (input type="date")
 const formErrors = ref({})
+
+// "un" só aceita inteiros (como na lista de compras): ao mudar para unidades arredonda.
+watch(newItemUnit, (u) => {
+  if (u === 'un' && newItemQty.value !== '' && newItemQty.value != null) {
+    newItemQty.value = Math.max(1, Math.round(Number(newItemQty.value) || 1))
+  }
+})
 
 // US-05: categorias personalizadas (Pinia + Dexie)
 const categoriesStore = useCategoriesStore()
@@ -334,7 +341,8 @@ async function testRecipes() {
           <div class="flex flex-col sm:flex-row gap-4 items-start">
             <div class="flex flex-col gap-1.5 w-full sm:flex-1">
               <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Quantidade</label>
-              <input v-model="newItemQty" data-testid="input-quantity" type="number" min="0.1" step="0.1"
+              <input v-model="newItemQty" data-testid="input-quantity" type="number"
+                :min="newItemUnit === 'un' ? 1 : 0.1" :step="newItemUnit === 'un' ? 1 : 0.1"
                 :class="{ 'has-error': formErrors.quantity }" />
               <span v-if="formErrors.quantity" data-testid="error-quantity" class="text-xs font-medium text-red-500">{{ formErrors.quantity }}</span>
             </div>
