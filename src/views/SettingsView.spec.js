@@ -27,7 +27,7 @@ function selecionarFicheiro(wrapper, file) {
   return input.trigger("change");
 }
 
-describe("SettingsView (SCRUM-141 & SCRUM-148)", () => {
+describe("SettingsView (SCRUM-141, SCRUM-148 & SCRUM-172 a SCRUM-174)", () => {
   beforeEach(async () => {
     setActivePinia(createPinia());
     await db.profiles.clear();
@@ -213,6 +213,128 @@ describe("SettingsView (SCRUM-141 & SCRUM-148)", () => {
     await wrapper.find('[data-testid="cancel-import-btn"]').trigger("click");
     expect(wrapper.find('[data-testid="import-options-panel"]').exists()).toBe(
       false,
+    );
+  });
+
+  it("importa em modo overwrite e atualiza a lista de perfis na vista (SCRUM-173)", async () => {
+    const store = useProfilesStore();
+    await store.createProfile({
+      name: "Casa",
+      servings: 2,
+      diets: [],
+      allergies: [],
+      excludedIngredients: [],
+    });
+
+    const router = criarRouter();
+    await router.push("/definicoes");
+    await router.isReady();
+
+    const wrapper = mount(SettingsView, { global: { plugins: [router] } });
+    await flushPromises();
+
+    const backupFile = new File(
+      [
+        JSON.stringify({
+          app: "SmartPantry",
+          version: 1,
+          exportedAt: "2026-12-02T12:00:00.000Z",
+          indexedDB: {
+            profiles: [{ id: 10, name: "BackupFamilia", servings: 4 }],
+            pantryItems: [],
+            categories: [],
+            shoppingItems: [],
+            recipes: [{ id: 5, title: "Sopa" }],
+            collections: [{ id: 1, name: "Jantares", recipeIds: [5] }],
+          },
+          localStorage: {
+            "smartpantry.activeProfileId": "10",
+          },
+        }),
+      ],
+      "backup-overwrite.json",
+      { type: "application/json" },
+    );
+
+    await selecionarFicheiro(wrapper, backupFile);
+    await flushPromises();
+
+    await wrapper.find('[data-testid="import-mode-overwrite"]').setValue(true);
+    await wrapper.find('[data-testid="confirm-import-btn"]').trigger("click");
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('[data-testid="import-error"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="import-status"]').exists()).toBe(true);
+    });
+    await flushPromises();
+
+    const cards = wrapper.findAll('[data-testid="profile-card"]');
+    expect(cards).toHaveLength(1);
+    expect(cards[0].attributes("data-profile-name")).toBe("BackupFamilia");
+    expect(wrapper.find('[data-testid="import-status"]').text()).toContain(
+      "substituídos",
+    );
+  });
+
+  it("importa em modo merge mantendo perfis existentes sem duplicar (SCRUM-174)", async () => {
+    const store = useProfilesStore();
+    await store.createProfile({
+      name: "Casa",
+      servings: 2,
+      diets: [],
+      allergies: [],
+      excludedIngredients: [],
+    });
+
+    const router = criarRouter();
+    await router.push("/definicoes");
+    await router.isReady();
+
+    const wrapper = mount(SettingsView, { global: { plugins: [router] } });
+    await flushPromises();
+
+    const backupFile = new File(
+      [
+        JSON.stringify({
+          app: "SmartPantry",
+          version: 1,
+          exportedAt: "2026-12-03T12:00:00.000Z",
+          indexedDB: {
+            profiles: [
+              { id: 1, name: "Casa", servings: 4 },
+              { id: 2, name: "Convidados", servings: 6 },
+            ],
+            pantryItems: [],
+            categories: [],
+            shoppingItems: [],
+            recipes: [],
+            collections: [],
+          },
+          localStorage: {},
+        }),
+      ],
+      "backup-merge.json",
+      { type: "application/json" },
+    );
+
+    await selecionarFicheiro(wrapper, backupFile);
+    await flushPromises();
+
+    await wrapper.find('[data-testid="import-mode-merge"]').setValue(true);
+    await wrapper.find('[data-testid="confirm-import-btn"]').trigger("click");
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('[data-testid="import-error"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="import-status"]').exists()).toBe(true);
+    });
+    await flushPromises();
+
+    const cards = wrapper.findAll('[data-testid="profile-card"]');
+    const names = cards.map((c) => c.attributes("data-profile-name"));
+    expect(names).toHaveLength(2);
+    expect(names).toEqual(expect.arrayContaining(["Casa", "Convidados"]));
+    expect(wrapper.find('[data-testid="import-status"]').text()).toContain(
+      "combinados",
     );
   });
 });
