@@ -2,6 +2,7 @@
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { useShoppingListStore } from "@/stores/shoppingList";
 import { UNITS } from "@/services/pantryHelpers";
+import ShoppingTransferPanel from "@/components/ShoppingTransferPanel.vue";
 
 const open = defineModel("open", { type: Boolean, default: false });
 const store = useShoppingListStore();
@@ -11,6 +12,14 @@ const quantity = ref(1);
 const unit = ref("un");
 const error = ref("");
 const nameInput = ref(null);
+// US-25: "list" (lista normal) ou "transfer" (passar os comprados para a despensa)
+const mode = ref("list");
+const transferred = ref(0);
+
+function onTransferDone(count) {
+  transferred.value = count;
+  mode.value = "list";
+}
 
 // "un" só aceita inteiros: ao mudar para unidades arredonda a quantidade.
 watch(unit, (u) => {
@@ -35,6 +44,8 @@ const onKey = (e) => e.key === "Escape" && open.value && close();
 
 watch(open, (v) => {
   if (v) store.load();
+  mode.value = "list";
+  transferred.value = 0;
   document.body.style.overflow = v ? "hidden" : "";
 });
 
@@ -85,6 +96,22 @@ onBeforeUnmount(() => {
             ✕
           </button>
         </header>
+
+        <ShoppingTransferPanel
+          v-if="mode === 'transfer'"
+          @cancel="mode = 'list'"
+          @done="onTransferDone"
+        />
+
+        <template v-else>
+        <p
+          v-if="transferred"
+          data-testid="shopping-transfer-done"
+          role="status"
+          class="m-0 border-b border-green-100 bg-green-50 px-4 py-2 text-sm font-medium text-green-700"
+        >
+          ✓ {{ transferred }} {{ transferred === 1 ? "item passou" : "itens passaram" }} para a despensa.
+        </p>
 
         <form class="space-y-2 border-b border-gray-200 p-4" @submit.prevent="add">
           <input
@@ -166,7 +193,15 @@ onBeforeUnmount(() => {
           </ul>
         </div>
 
-        <footer v-if="store.checkedItems.length" class="border-t border-gray-200 p-4">
+        <footer v-if="store.checkedItems.length" class="space-y-2 border-t border-gray-200 p-4">
+          <button
+            type="button"
+            data-testid="shopping-transfer-start"
+            class="w-full rounded-lg bg-green-600 py-3 font-semibold text-white"
+            @click="mode = 'transfer'"
+          >
+            📥 Passar comprados para a despensa ({{ store.checkedItems.length }})
+          </button>
           <button
             type="button"
             data-testid="shopping-clear-checked"
@@ -176,6 +211,7 @@ onBeforeUnmount(() => {
             Limpar comprados ({{ store.checkedItems.length }})
           </button>
         </footer>
+        </template>
       </aside>
     </Transition>
   </Teleport>
