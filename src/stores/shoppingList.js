@@ -1,5 +1,7 @@
 import { defineStore } from "pinia";
 import { db } from "@/db";
+import { usePantryStore } from "@/stores/pantry";
+import { planTransfer } from "@/services/shoppingTransfer";
 
 let carregamentoEmCurso = null;
 
@@ -78,6 +80,28 @@ export const useShoppingListStore = defineStore("shoppingList", {
     async removeItem(id) {
       await db.shoppingItems.delete(id);
       this.items = this.items.filter((i) => i.id !== id);
+    },
+
+    // US-25 / SCRUM-169 — Cria os itens na despensa e tira-os da lista, numa só
+    // transação: ou passa tudo, ou nada. Devolve os itens criados na despensa.
+    async transferToPantry(lines = []) {
+      const { pantryItems, shoppingIds } = planTransfer(lines);
+      if (pantryItems.length === 0) return [];
+
+      let ids = [];
+      await db.transaction("rw", db.pantryItems, db.shoppingItems, async () => {
+        ids = await db.pantryItems.bulkAdd(pantryItems, { allKeys: true });
+        await db.shoppingItems.bulkDelete(shoppingIds);
+      });
+
+      const criados = pantryItems.map((item, i) => ({ ...item, id: ids[i] }));
+      const pantry = usePantryStore();
+      pantry.items.push(...criados);
+      pantry.refreshNow();
+
+      const removidos = new Set(shoppingIds);
+      this.items = this.items.filter((i) => !removidos.has(i.id));
+      return criados;
     },
 
     async clearChecked() {
