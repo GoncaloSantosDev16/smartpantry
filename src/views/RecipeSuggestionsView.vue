@@ -8,6 +8,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { db } from "@/db";
 import { useProfilesStore } from "@/stores/profiles";
 import { usePantryStore } from "@/stores/pantry";
+import { useRecipesStore } from "@/stores/recipes";
 import { useRecipeGenerator } from "@/composables/useRecipeGenerator";
 import { discoverRecipes } from "@/services/recipeDiscovery";
 import { buildPantryIngredientList } from "@/services/pantryIngredients";
@@ -262,8 +263,6 @@ function search() {
         :saving="isRecipeSaving(card)"
         @add-to-pantry="addToPantry"
         @save="saveRecipe"
-        :saving="savingRecipeIds.has(String(card.id))"
-        @add-to-pantry="addToPantry"
       />
     </section>
   </div>
