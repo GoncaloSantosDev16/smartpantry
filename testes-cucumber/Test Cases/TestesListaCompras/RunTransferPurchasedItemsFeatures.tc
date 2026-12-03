@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>SCRUM-53 — BDD: transferir itens comprados para a despensa em lote (US-25)</description>
+   <name>RunTransferPurchasedItemsFeatures</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>a139be96-a446-4c78-b94f-8c5cfce2f2c7</testCaseGuid>
+</TestCaseEntity>

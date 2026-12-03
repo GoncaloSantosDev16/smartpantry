@@ -409,7 +409,7 @@ async function testRecipes() {
             ]">
             <div class="flex flex-wrap items-center gap-2 sm:gap-4">
               <strong data-testid="pantry-item-name" class="text-lg font-semibold">{{ item.name }}</strong>
-              <span class="text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-600 font-medium capitalize">
+              <span data-testid="pantry-item-category" class="text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-600 font-medium capitalize">
                 🏷️ {{ item.category }}
               </span>
               <span v-if="item.expirationDate" data-testid="pantry-item-expiry"
