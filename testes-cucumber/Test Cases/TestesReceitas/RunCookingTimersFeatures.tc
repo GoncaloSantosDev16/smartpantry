@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>SCRUM-48 — US-20: temporizadores (iniciar/pausar/repor) com alerta (BDD)</description>
+   <name>RunCookingTimersFeatures</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>235d1ea6-1ade-404d-abc3-2e48a06b6d4d</testCaseGuid>
+</TestCaseEntity>

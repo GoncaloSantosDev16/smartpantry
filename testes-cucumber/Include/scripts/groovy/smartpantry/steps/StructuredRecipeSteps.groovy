@@ -93,14 +93,14 @@ public class StructuredRecipeSteps {
 
     // ------------------------------------------------------------------ Then
 
-    @Then("^I see the structured recipe title "([^"]*)"\$")
+    @Then("^I see the structured recipe title \"([^\"]*)\"\$")
     public void verificarTituloEstruturado(String titulo) {
         WebUI.waitForElementPresent(Suporte.porTestId('recipe-title'), Suporte.ESPERA)
         WebUI.verifyElementText(Suporte.porTestId('recipe-title'), titulo)
         WebUI.verifyElementPresent(Suporte.porTestId('recipe-source-genai'), Suporte.ESPERA)
     }
 
-    @Then("^I see the prep time "([^"]*)", cook time "([^"]*)", and total time "([^"]*)"\$")
+    @Then("^I see the prep time \"([^\"]*)\", cook time \"([^\"]*)\", and total time \"([^\"]*)\"\$")
     public void verificarTempos(String prep, String cook, String total) {
         String prepAtual = WebUI.getText(Suporte.porTestId('recipe-prep-time'))
         String cookAtual = WebUI.getText(Suporte.porTestId('recipe-cook-time'))
@@ -117,7 +117,7 @@ public class StructuredRecipeSteps {
         }
     }
 
-    @Then("^I see the recipe servings "([^"]*)"\$")
+    @Then("^I see the recipe servings \"([^\"]*)\"\$")
     public void verificarDoses(String doses) {
         String atual = WebUI.getText(Suporte.porTestId('recipe-servings'))
         if (!atual.contains(doses)) {
@@ -125,7 +125,7 @@ public class StructuredRecipeSteps {
         }
     }
 
-    @Then("^I see (\d+) structured ingredients and (\d+) numbered steps\$")
+    @Then("^I see (\\d+) structured ingredients and (\\d+) numbered steps\$")
     public void verificarContagemIngredientesEPassos(int numIngredientes, int numPassos) {
         def ingredientes = WebUI.findWebElements(Suporte.porTestId('recipe-ingredient'), Suporte.ESPERA)
         def passos = WebUI.findWebElements(Suporte.porTestId('recipe-step'), Suporte.ESPERA)
@@ -138,7 +138,7 @@ public class StructuredRecipeSteps {
         }
     }
 
-    @Then("^step (\d+) shows a timer of "([^"]*)"\$")
+    @Then("^step (\\d+) shows a timer of \"([^\"]*)\"\$")
     public void verificarTemporizadorDoPasso(int indicePasso, String tempoEsperado) {
         WebUI.waitForElementPresent(passoPorIndice(indicePasso), Suporte.ESPERA)
         String timerTexto = WebUI.getText(timerDoPasso(indicePasso))
