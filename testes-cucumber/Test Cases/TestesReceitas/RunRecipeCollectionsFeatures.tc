@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>SCRUM-42 — US-14: organizar receitas em coleções (BDD)</description>
+   <name>RunRecipeCollectionsFeatures</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>b0cc4de9-f80d-4965-8b60-90878876c7ba</testCaseGuid>
+</TestCaseEntity>
