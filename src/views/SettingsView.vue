@@ -2,8 +2,13 @@
 import { computed, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import TagInput from "@/components/TagInput.vue";
+import { db } from "@/db";
 import { exportAllDataToJson } from "@/services/dataExport";
-import { readBackupFile } from "@/services/dataImport";
+import {
+  readBackupFile,
+  importBackupOverwrite,
+  importBackupMerge,
+} from "@/services/dataImport";
 import { useProfilesStore } from "@/stores/profiles";
 
 const router = useRouter();
@@ -150,6 +155,69 @@ function cancelImport() {
   importError.value = "";
   if (importInputRef.value) {
     importInputRef.value.value = "";
+  }
+}
+
+async function reloadProfilesState() {
+  const all = await db.profiles.toArray();
+  const savedActiveId = Number(
+    localStorage.getItem("smartpantry.activeProfileId"),
+  );
+  const active =
+    all.find((p) => p.id === savedActiveId) ??
+    all.find((p) => p.isDefault) ??
+    all[0] ??
+    null;
+
+  if (typeof profiles.loadProfiles === "function") {
+    await profiles.loadProfiles();
+  } else if (typeof profiles.fetchProfiles === "function") {
+    await profiles.fetchProfiles();
+  } else if (typeof profiles.init === "function") {
+    await profiles.init();
+  }
+
+  try {
+    profiles.profiles = all;
+  } catch {
+    // Store gerida por computed/liveQuery
+  }
+  try {
+    if ("activeProfileId" in profiles) {
+      profiles.activeProfileId = active?.id ?? null;
+    }
+  } catch {
+    // Store gerida por computed/liveQuery
+  }
+}
+
+async function handleConfirmImport() {
+  if (!pendingBackup.value || importing.value) return;
+  importing.value = true;
+  importError.value = "";
+  importSuccess.value = "";
+
+  try {
+    if (importMode.value === "overwrite") {
+      await importBackupOverwrite(pendingBackup.value.data);
+      await reloadProfilesState();
+      importSuccess.value =
+        "Dados substituídos com sucesso a partir da cópia de segurança.";
+    } else {
+      await importBackupMerge(pendingBackup.value.data);
+      await reloadProfilesState();
+      importSuccess.value = "Dados combinados com sucesso sem duplicados.";
+    }
+
+    pendingBackup.value = null;
+    if (importInputRef.value) {
+      importInputRef.value.value = "";
+    }
+  } catch (err) {
+    importError.value =
+      err?.message || "Não foi possível concluir a importação.";
+  } finally {
+    importing.value = false;
   }
 }
 </script>
@@ -513,8 +581,9 @@ function cancelImport() {
             class="rounded-lg bg-[#42b883] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#38a373] disabled:opacity-50"
             :disabled="importing"
             data-testid="confirm-import-btn"
+            @click="handleConfirmImport"
           >
-            Confirmar Importação
+            {{ importing ? "A importar..." : "Confirmar Importação" }}
           </button>
         </div>
       </div>
