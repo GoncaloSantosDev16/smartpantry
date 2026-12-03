@@ -1,5 +1,5 @@
-// US-13: modelo de receita partilhado entre a IA (GenAI Sous-Chef), o Spoonacular
-// e o livro de receitas. Receita guardada na tabela `recipes` do Dexie:
+// US-13 & US-18 (SCRUM-151): modelo de receita partilhado entre a IA (GenAI Sous-Chef),
+// o Spoonacular e o livro de receitas. Receita guardada na tabela `recipes` do Dexie:
 //
 //   { id, source: 'genai' | 'spoonacular' | 'manual', externalId?,
 //     title, description, prepTimeMinutes, cookTimeMinutes, servings,
@@ -25,6 +25,80 @@ function toMinutes(value) {
 function toTimer(value) {
   const n = toNumber(value)
   return n !== null && n > 0 ? Math.round(n) : null
+}
+
+/**
+ * US-18 (SCRUM-151): valida estritamente uma receita estruturada (tempos, doses,
+ * ingredientes quantificados e passos sequenciais) antes de a aceitar da IA.
+ * Nota: temporizadores não positivos ou inválidos nos passos são normalizados para null
+ * por `normalizeRecipe` / `parseRecipeResponse` (compatibilidade com US-13 / TS-04).
+ * Devolve { valid: true, errors: [] } ou { valid: false, errors: [...] }.
+ */
+export function validateStructuredRecipe(raw) {
+  const errors = []
+
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { valid: false, errors: ['A receita tem de ser um objeto JSON válido.'] }
+  }
+
+  if (text(raw.title).length < 2) {
+    errors.push('Falta o título da receita.')
+  }
+
+  if (raw.description !== undefined && raw.description !== null && typeof raw.description !== 'string') {
+    errors.push('A descrição da receita tem de ser texto.')
+  }
+
+  const prep = toNumber(raw.prepTimeMinutes)
+  const cook = toNumber(raw.cookTimeMinutes)
+  if (prep === null || prep < 0) {
+    errors.push('O tempo de preparação (prepTimeMinutes) tem de ser um número >= 0.')
+  }
+  if (cook === null || cook < 0) {
+    errors.push('O tempo de cozedura (cookTimeMinutes) tem de ser um número >= 0.')
+  }
+  if (prep !== null && cook !== null && prep >= 0 && cook >= 0 && prep + cook <= 0) {
+    errors.push('O tempo total da receita tem de ser superior a 0 minutos.')
+  }
+
+  const servings = toNumber(raw.servings)
+  if (servings === null || !Number.isInteger(servings) || servings < 1) {
+    errors.push('O número de doses (servings) tem de ser um inteiro >= 1.')
+  }
+
+  if (!Array.isArray(raw.ingredients) || raw.ingredients.length === 0) {
+    errors.push('Faltam os ingredientes da receita.')
+  } else {
+    raw.ingredients.forEach((ing, idx) => {
+      if (!ing || typeof ing !== 'object') {
+        errors.push(`Ingrediente #${idx + 1} inválido.`)
+        return
+      }
+      if (!text(ing.name)) {
+        errors.push(`Ingrediente #${idx + 1} sem nome.`)
+      }
+      const qty = toNumber(ing.quantity ?? ing.amount)
+      if (qty !== null && (!Number.isFinite(qty) || qty <= 0)) {
+        errors.push(`Ingrediente #${idx + 1} com quantidade inválida.`)
+      }
+    })
+  }
+
+  if (!Array.isArray(raw.steps) || raw.steps.length === 0) {
+    errors.push('Faltam os passos de preparação.')
+  } else {
+    raw.steps.forEach((step, idx) => {
+      if (!step || typeof step !== 'object') {
+        errors.push(`Passo #${idx + 1} inválido.`)
+        return
+      }
+      if (!text(step.text)) {
+        errors.push(`Passo #${idx + 1} sem instrução.`)
+      }
+    })
+  }
+
+  return { valid: errors.length === 0, errors }
 }
 
 /**
@@ -101,7 +175,7 @@ export function formatQuantity(ingredient) {
 }
 
 // Receita de exemplo no formato devolvido pelo GenAI Sous-Chef.
-// Serve para a rota de desenvolvimento /recipes/demo e para os testes Katalon.
+// Serve para a rota de desenvolvimento /receitas/demo e para os testes Katalon.
 export const DEMO_RECIPE = {
   source: 'genai',
   title: 'Arroz de frango com legumes',
