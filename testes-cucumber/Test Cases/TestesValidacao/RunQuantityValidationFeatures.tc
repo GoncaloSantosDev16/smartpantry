@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>BDD: validação de quantidades (pop-ups do browser) no formulário da despensa e na lista de compras</description>
+   <name>RunQuantityValidationFeatures</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>fa426178-fb25-40eb-ad9c-7b1dbcde74e1</testCaseGuid>
+</TestCaseEntity>

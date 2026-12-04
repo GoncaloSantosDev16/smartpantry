@@ -51,6 +51,7 @@ export function validateItem(item) {
   if (!item.category) errors.category = 'Escolhe uma categoria.'
   const q = Number(item.quantity)
   if (!Number.isFinite(q) || q <= 0) errors.quantity = 'A quantidade deve ser maior que 0.'
+  else if (item.unit === 'un' && !Number.isInteger(q)) errors.quantity = 'Em unidades, usa números inteiros.'
   if (!item.unit) errors.unit = 'Escolhe uma unidade.'
   if (item.expiresOn && Number.isNaN(Date.parse(item.expiresOn))) errors.expiresOn = 'Data inválida.'
   return errors

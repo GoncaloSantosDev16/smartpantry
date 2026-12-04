@@ -35,6 +35,11 @@ describe('validateItem (cenários da US-03)', () => {
   it('nome obrigatório', () => {
     expect(validateItem({ ...valid, name: '  ' }).name).toBeDefined()
   })
+  it('em unidades só aceita números inteiros', () => {
+    expect(validateItem({ ...valid, unit: 'un', quantity: 1.5 }).quantity).toMatch(/inteiros/)
+    expect(validateItem({ ...valid, unit: 'un', quantity: 2 })).toEqual({})
+    expect(validateItem({ ...valid, unit: 'kg', quantity: 1.5 })).toEqual({})
+  })
   it('quantidade inválida', () => {
     expect(validateItem({ ...valid, quantity: -1 }).quantity).toBeDefined()
     expect(validateItem({ ...valid, quantity: 0 }).quantity).toBeDefined()
