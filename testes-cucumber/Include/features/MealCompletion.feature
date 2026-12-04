@@ -19,7 +19,7 @@ Feature: Save recipe and increment cooked counter upon meal completion
     When I open the Sous-Chef from the header
     And I select the leftover "Ovos"
     And I select the leftover "Arroz"
-    And I generate the recipe
+    And I generate the meal completion recipe
     And I click to finish and cook the generated recipe
     Then the save recipe on finish checkbox is checked by default
     When I confirm the meal summary consumption
@@ -33,7 +33,7 @@ Feature: Save recipe and increment cooked counter upon meal completion
     Given the AI will return a recipe for meal completion tests
     When I open the Sous-Chef from the header
     And I select the leftover "Ovos"
-    And I generate the recipe
+    And I generate the meal completion recipe
     And I click to finish and cook the generated recipe
     And I uncheck the save recipe on finish option
     And I confirm the meal summary consumption
@@ -45,7 +45,7 @@ Feature: Save recipe and increment cooked counter upon meal completion
     Given the AI will return a recipe for meal completion tests
     When I open the Sous-Chef from the header
     And I select the leftover "Ovos"
-    And I generate the recipe
+    And I generate the meal completion recipe
     And I save the generated structured recipe
     And I click to finish and cook the generated recipe
     Then the save recipe on finish option is not shown
