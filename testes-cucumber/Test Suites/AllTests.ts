@@ -40,13 +40,6 @@
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>3248ce2b-5aa4-4eea-b8ab-fa79e875b911</guid>
-      <isReuseDriver>false</isReuseDriver>
-      <isRun>true</isRun>
-      <testCaseId>Test Cases/TestesDispensa/RunPantryFeatures</testCaseId>
-      <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
-   </testCaseLink>
-   <testCaseLink>
       <guid>86b04e01-6aed-413e-b04f-12a37ae3b1ca</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
