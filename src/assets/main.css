@@ -1,78 +1,451 @@
 @import "tailwindcss";
 
-/* 1. VARIÁVEIS GLOBAIS (A tua paleta de cores) */
-:root {
-  --primary: #42b883;
-  --primary-dark: #33a06f;
-  --bg-color: #f4f7f6;
-  --card-bg: #ffffff;
-  --text-main: #2c3e50;
-  --text-muted: #7f8c8d;
-  --border-color: #e2e8f0;
-  --error: #e74c3c;
+/*
+ * SmartPantry — base de design
+ *
+ * As escalas de cor do Tailwind (green, gray, slate, amber, red, blue...) são
+ * redefinidas aqui, por isso todos os ecrãs passam a usar a mesma paleta sem
+ * ser preciso mudar as classes em cada componente:
+ *   green  → manjericão (cor principal)
+ *   gray / slate / zinc / neutral → cinzento com um toque de verde
+ *   amber / yellow / orange → açafrão (a expirar, temporizadores)
+ *   red / rose → tomate (expirado, erros, apagar)
+ *   blue / sky / indigo → azul-ardósia (coleções, informação)
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("./fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
 }
 
-/* 2. ESTILOS BASE (Aplicados automaticamente ao HTML/Body) */
+@font-face {
+  font-family: "Figtree";
+  src: url("./fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+
+  /* Manjericão */
+  --color-green-50: #eef6f1;
+  --color-green-100: #d8ece0;
+  --color-green-200: #b3d9c2;
+  --color-green-300: #84bf9c;
+  --color-green-400: #57a077;
+  --color-green-500: #37865d;
+  --color-green-600: #276f4c;
+  --color-green-700: #1f5a3e;
+  --color-green-800: #1a4732;
+  --color-green-900: #133526;
+  --color-green-950: #0b2118;
+
+  --color-emerald-50: var(--color-green-50);
+  --color-emerald-100: var(--color-green-100);
+  --color-emerald-200: var(--color-green-200);
+  --color-emerald-300: var(--color-green-300);
+  --color-emerald-400: var(--color-green-400);
+  --color-emerald-500: var(--color-green-500);
+  --color-emerald-600: var(--color-green-600);
+  --color-emerald-700: var(--color-green-700);
+  --color-emerald-800: var(--color-green-800);
+  --color-emerald-900: var(--color-green-900);
+
+  /* Cinzento com um toque de verde */
+  --color-gray-50: #f7f9f7;
+  --color-gray-100: #eef2ee;
+  --color-gray-200: #dfe5df;
+  --color-gray-300: #c7d0c8;
+  --color-gray-400: #98a59c;
+  --color-gray-500: #5f6d65;
+  --color-gray-600: #505d55;
+  --color-gray-700: #3b4640;
+  --color-gray-800: #27302b;
+  --color-gray-900: #18201c;
+  --color-gray-950: #0f1512;
+
+  --color-slate-50: var(--color-gray-50);
+  --color-slate-100: var(--color-gray-100);
+  --color-slate-200: var(--color-gray-200);
+  --color-slate-300: var(--color-gray-300);
+  --color-slate-400: var(--color-gray-400);
+  --color-slate-500: var(--color-gray-500);
+  --color-slate-600: var(--color-gray-600);
+  --color-slate-700: var(--color-gray-700);
+  --color-slate-800: var(--color-gray-800);
+  --color-slate-900: var(--color-gray-900);
+
+  /* Açafrão */
+  --color-amber-50: #fff8e8;
+  --color-amber-100: #fdedc6;
+  --color-amber-200: #f9da91;
+  --color-amber-300: #f2c35a;
+  --color-amber-400: #e9aa35;
+  --color-amber-500: #d68e1c;
+  --color-amber-600: #b47112;
+  --color-amber-700: #8c5511;
+  --color-amber-800: #6c4213;
+  --color-amber-900: #4f3110;
+
+  --color-yellow-50: var(--color-amber-50);
+  --color-yellow-100: var(--color-amber-100);
+  --color-yellow-200: var(--color-amber-200);
+  --color-yellow-300: var(--color-amber-300);
+  --color-yellow-400: var(--color-amber-400);
+  --color-yellow-500: var(--color-amber-500);
+  --color-yellow-600: var(--color-amber-600);
+  --color-yellow-700: var(--color-amber-700);
+  --color-yellow-800: var(--color-amber-800);
+
+  --color-orange-50: var(--color-amber-50);
+  --color-orange-100: var(--color-amber-100);
+  --color-orange-200: var(--color-amber-200);
+  --color-orange-500: var(--color-amber-500);
+  --color-orange-600: var(--color-amber-600);
+  --color-orange-700: var(--color-amber-700);
+
+  /* Tomate */
+  --color-red-50: #fdf2ef;
+  --color-red-100: #fadfd7;
+  --color-red-200: #f4bcad;
+  --color-red-300: #ec9580;
+  --color-red-400: #e06a52;
+  --color-red-500: #c2442c;
+  --color-red-600: #b23b25;
+  --color-red-700: #8e2f1f;
+  --color-red-800: #6e2719;
+  --color-red-900: #4f1d13;
+
+  --color-rose-50: var(--color-red-50);
+  --color-rose-100: var(--color-red-100);
+  --color-rose-500: var(--color-red-500);
+  --color-rose-600: var(--color-red-600);
+  --color-rose-700: var(--color-red-700);
+
+  /* Azul-ardósia */
+  --color-blue-50: #eff4f9;
+  --color-blue-100: #dce6f1;
+  --color-blue-200: #bccfe4;
+  --color-blue-300: #93b0d2;
+  --color-blue-400: #6d90bd;
+  --color-blue-500: #4e74a5;
+  --color-blue-600: #3d5e8a;
+  --color-blue-700: #324d70;
+  --color-blue-800: #2a3f5a;
+
+  --color-sky-50: var(--color-blue-50);
+  --color-sky-100: var(--color-blue-100);
+  --color-sky-500: var(--color-blue-500);
+  --color-sky-600: var(--color-blue-600);
+  --color-sky-700: var(--color-blue-700);
+
+  --color-indigo-50: var(--color-blue-50);
+  --color-indigo-500: var(--color-blue-500);
+  --color-indigo-600: var(--color-blue-600);
+
+  /* Superfícies */
+  --color-paper: #f2f5f1;
+  --color-surface: #ffffff;
+  --color-ink: #17201b;
+  /* Verde do logótipo, para o nome "Pantry" */
+  --color-brand: #23793f;
+
+  --shadow-card: 0 1px 2px rgb(23 32 27 / 0.04), 0 12px 32px -18px rgb(23 32 27 / 0.18);
+  --shadow-float: 0 2px 6px rgb(23 32 27 / 0.06), 0 20px 44px -16px rgb(23 32 27 / 0.28);
+}
+
+/* Variáveis antigas: continuam a existir para não partir nada que as use. */
+:root {
+  --primary: var(--color-green-600);
+  --primary-dark: var(--color-green-700);
+  --bg-color: var(--color-paper);
+  --card-bg: var(--color-surface);
+  --btn-primary-hover: var(--color-green-700);
+  --text-main: var(--color-ink);
+  --text-muted: var(--color-gray-500);
+  --border-color: var(--color-gray-200);
+  --error: var(--color-red-500);
+  --nav-height: 4.25rem;
+}
+
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    /* Ao fazer scroll até um elemento (teclado, links, Selenium/Katalon), não o
+       deixar escondido atrás da barra de navegação fixa. */
+    scroll-padding-bottom: calc(var(--nav-height) + 1rem);
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 5rem;
+      scroll-padding-bottom: 1rem;
+    }
+  }
+
   body {
     background-color: var(--bg-color);
     color: var(--text-main);
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
     margin: 0;
+    accent-color: var(--color-green-600);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    font-variation-settings: "wdth" 100;
+  }
+
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
+  ::selection {
+    background: var(--color-green-200);
+    color: var(--color-green-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green-600);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-/* 3. CLASSES DE COMPONENTES (As tuas classes reutilizáveis) */
 @layer components {
   /* Cartões */
   .card {
     background: var(--card-bg);
-    border-radius: 16px;
-    padding: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-    border: 1px solid var(--border-color);
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-gray-200);
   }
 
-  /* Botões Principais */
-  .btn-primary {
-    background-color: var(--primary);
-    color: white;
-    border: none;
-    padding: 0.8rem 1.5rem;
-    border-radius: 10px;
-    font-size: 1rem;
+  @media (min-width: 640px) {
+    .card {
+      padding: 1.75rem;
+    }
+  }
+
+  /* Título de página (h1 de cada ecrã) */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  @media (min-width: 640px) {
+    .page-title {
+      font-size: 2.375rem;
+    }
+  }
+
+  .page-subtitle {
+    margin: 0.375rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--color-gray-500);
+  }
+
+  /* Botão "voltar" igual em todos os ecrãs */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.875rem 0 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-gray-200);
+    background: var(--color-surface);
+    color: var(--color-gray-700);
+    font-size: 0.875rem;
     font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    height: 45px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  .back-link:hover {
+    background: var(--color-gray-50);
+    border-color: var(--color-gray-300);
+  }
+
+  /* Botões */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--color-green-600);
+    color: #fff;
+    border: none;
+    padding: 0 1.375rem;
+    border-radius: 0.875rem;
+    font-size: 1rem;
+    font-weight: 650;
+    height: 2.875rem;
+    transition: background-color 0.15s, box-shadow 0.15s;
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
   }
 
   .btn-primary:hover {
-    background-color: var(--primary-dark);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(66, 184, 131, 0.2);
+    background-color: var(--btn-primary-hover);
   }
 
-  /* Inputs e Selects */
-  input, select {
-    padding: 0.8rem 1rem;
-    border: 2px solid var(--border-color);
-    border-radius: 10px;
+  .btn-primary:active {
+    box-shadow: none;
+  }
+
+  .btn-primary:disabled {
+    background-color: var(--color-gray-300);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--color-surface);
+    color: var(--color-gray-700);
+    border: 1px solid var(--color-gray-300);
+    padding: 0 1.25rem;
+    border-radius: 0.875rem;
     font-size: 1rem;
-    transition: all 0.2s;
-    background-color: #fafafa;
+    font-weight: 600;
+    height: 2.875rem;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--color-gray-50);
+    border-color: var(--color-gray-400);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-green-700);
+    transition: background-color 0.15s;
+  }
+
+  .btn-ghost:hover {
+    background: var(--color-green-50);
+  }
+
+  /* Rótulo de campo de formulário */
+  .field-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-gray-600);
+  }
+
+  /* Campos de texto, números, datas e listas */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea {
+    padding: 0.75rem 0.9375rem;
+    border: 1.5px solid var(--color-gray-200);
+    border-radius: 0.875rem;
+    font-size: 1rem;
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    background-color: var(--color-gray-50);
     color: var(--text-main);
   }
 
-  input:focus, select:focus {
-    outline: none;
-    border-color: var(--primary);
-    background-color: #fff;
-    box-shadow: 0 0 0 3px rgba(66, 184, 131, 0.1);
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-gray-300);
   }
 
-  input.has-error, select.has-error {
-    border-color: var(--error);
-    background-color: #fdf2f2;
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-green-500);
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 4px rgb(39 111 76 / 0.12);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  input.has-error,
+  select.has-error {
+    border-color: var(--color-red-400);
+    background-color: var(--color-red-50);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-green-600);
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Espaço para a barra de navegação de baixo, no telemóvel */
+  .pb-nav {
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 1rem);
+  }
+
+  @media (min-width: 768px) {
+    .pb-nav {
+      padding-bottom: 2.5rem;
+    }
   }
 }
