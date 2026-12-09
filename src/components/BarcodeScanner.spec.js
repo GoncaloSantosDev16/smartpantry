@@ -1,18 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import BarcodeScanner from "./BarcodeScanner.vue";
-import { CODIGOS, descrever } from "@/services/cameraErrors";
-import { ref, onUnmounted, defineEmits } from "vue";
+import { CODIGOS, descrever, descreverErroLeitor } from "@/services/cameraErrors";
 
-// O leitor real carrega WebAssembly; aqui só interessa o caminho dos erros.
+let detectorImpl = async () => [];
+let detectorConstrutorErro = null;
+
 vi.mock("barcode-detector", () => ({
   BarcodeDetector: class {
-    async detect() {
-      return [];
+    constructor() {
+      if (detectorConstrutorErro) throw detectorConstrutorErro;
+    }
+    async detect(video) {
+      return detectorImpl(video);
     }
   },
 }));
-const emit = defineEmits(['scanned']);
 
 function erroDom(name) {
   const erro = new Error(name);
@@ -36,7 +39,6 @@ function simularContextoSeguro(valor) {
   });
 }
 
-/** Stream falso que regista se as tracks foram paradas. */
 function streamFalso() {
   const track = { stop: vi.fn() };
   return { getTracks: () => [track], _track: track };
@@ -47,13 +49,16 @@ async function iniciar(wrapper) {
   await flushPromises();
 }
 
-describe("BarcodeScanner — falhas de acesso à câmara", () => {
+describe("BarcodeScanner", () => {
   beforeEach(() => {
+    detectorImpl = async () => [];
+    detectorConstrutorErro = null;
     simularContextoSeguro(true);
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -148,5 +153,75 @@ describe("BarcodeScanner — falhas de acesso à câmara", () => {
     wrapper.unmount();
 
     expect(stream._track.stop).toHaveBeenCalled();
+  });
+
+  it("para a câmara manualmente ao clicar em Parar Câmara", async () => {
+    const stream = streamFalso();
+    simularCamara(vi.fn().mockResolvedValue(stream));
+    const wrapper = mount(BarcodeScanner);
+
+    await iniciar(wrapper);
+    expect(wrapper.find("button").text()).toContain("Parar Câmara");
+
+    await wrapper.find("button").trigger("click");
+    expect(stream._track.stop).toHaveBeenCalled();
+    expect(wrapper.find("button").text()).toContain("Iniciar Câmara");
+  });
+
+  it("liberta a câmara e mostra erro se o BarcodeDetector falhar ao iniciar", async () => {
+    const stream = streamFalso();
+    simularCamara(vi.fn().mockResolvedValue(stream));
+    detectorConstrutorErro = new Error("WASM load failed");
+    const wrapper = mount(BarcodeScanner);
+
+    await iniciar(wrapper);
+
+    expect(stream._track.stop).toHaveBeenCalled();
+    expect(wrapper.find('[data-testid="erro-camara"]').text()).toContain(
+      descreverErroLeitor().titulo,
+    );
+  });
+
+  it("deteta código de barras válido, emite scanned e para a câmara", async () => {
+    vi.useFakeTimers();
+    const stream = streamFalso();
+    simularCamara(vi.fn().mockResolvedValue(stream));
+    detectorImpl = async () => [{ rawValue: "5601234567890" }];
+
+    const wrapper = mount(BarcodeScanner);
+    await iniciar(wrapper);
+
+    const videoEl = wrapper.find("video").element;
+    Object.defineProperty(videoEl, "readyState", { value: 4, configurable: true });
+
+    await vi.advanceTimersByTimeAsync(200);
+    await flushPromises();
+
+    expect(wrapper.emitted("scanned")).toEqual([["5601234567890"]]);
+    expect(wrapper.text()).toContain("5601234567890");
+    expect(stream._track.stop).toHaveBeenCalled();
+  });
+
+  it("mostra erro do leitor após 5 falhas seguidas na análise de frames", async () => {
+    vi.useFakeTimers();
+    const stream = streamFalso();
+    simularCamara(vi.fn().mockResolvedValue(stream));
+    detectorImpl = async () => {
+      throw new Error("Frame inválido");
+    };
+
+    const wrapper = mount(BarcodeScanner);
+    await iniciar(wrapper);
+
+    const videoEl = wrapper.find("video").element;
+    Object.defineProperty(videoEl, "readyState", { value: 4, configurable: true });
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await flushPromises();
+
+    expect(stream._track.stop).toHaveBeenCalled();
+    expect(wrapper.find('[data-testid="erro-camara"]').text()).toContain(
+      descreverErroLeitor().titulo,
+    );
   });
 });
