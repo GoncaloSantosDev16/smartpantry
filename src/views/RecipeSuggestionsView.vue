@@ -144,30 +144,40 @@ function search() {
 
 <template>
   <div
-    class="mx-auto max-w-5xl px-4 pt-5 text-gray-800 sm:px-6 md:pt-8"
+    class="mx-auto max-w-5xl px-4 py-6 font-sans text-gray-800"
     data-testid="recipes-view"
   >
-    <header class="mb-6 flex items-start justify-between gap-4 md:mb-8">
-      <div class="min-w-0">
-        <h1 class="page-title">Receitas com a tua despensa</h1>
-        <p v-if="profiles.activeProfile" class="page-subtitle">
+    <header class="mb-6 flex items-center gap-3">
+      <RouterLink
+        to="/"
+        data-testid="recipes-back"
+        aria-label="Voltar"
+        class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-lg"
+      >
+        ←
+      </RouterLink>
+      <div>
+        <h1 class="m-0 text-2xl font-extrabold text-[#42b883]">
+          🍳 Receitas com a tua despensa
+        </h1>
+        <p v-if="profiles.activeProfile" class="m-0 text-sm text-gray-500">
           Perfil: {{ profiles.activeProfile.name }}
         </p>
       </div>
 
-      <ShoppingListButton class="shrink-0" @open="isShoppingListOpen = true" />
+      <div class="ml-auto">
+        <ShoppingListButton @open="isShoppingListOpen = true" />
+      </div>
     </header>
 
     <ShoppingListDrawer v-model:open="isShoppingListOpen" />
 
-    <div class="mb-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-start">
-    <section class="card md:order-first">
-      <div class="mb-4 flex items-baseline justify-between gap-3">
-        <h2 class="m-0 text-xl font-bold text-gray-900">Na despensa</h2>
-        <span v-if="pantry.length" class="tabular text-sm font-medium text-gray-500">
-          {{ pantry.length }} {{ pantry.length === 1 ? 'ingrediente' : 'ingredientes' }}
-        </span>
-      </div>
+    <PersonalFiltersToggle />
+    <section class="card mb-6">
+      <h2 class="m-0 mb-3 text-lg font-bold">
+        📦 Na despensa
+        <span class="font-normal text-gray-500">({{ pantry.length }})</span>
+      </h2>
 
       <p v-if="pantryError" class="m-0 text-red-600" role="alert">
         Não foi possível ler a despensa.
@@ -186,26 +196,25 @@ function search() {
           v-for="item in pantry"
           :key="`${item.name}|${item.unit}`"
           data-testid="pantry-ingredient"
-          class="rounded-lg bg-gray-100 px-2.5 py-1 text-sm text-gray-800"
+          class="rounded-full bg-slate-100 px-2.5 py-1 text-sm"
         >
           {{ item.name }}
-          <span class="ml-0.5 text-gray-500">{{ item.quantity }} {{ item.unit }}</span>
+          <span class="text-gray-500"
+            >· {{ item.quantity }} {{ item.unit }}</span
+          >
         </li>
       </ul>
 
       <button
         type="button"
         data-testid="recipes-search"
-        class="btn-primary mt-5 w-full sm:w-auto"
+        class="btn-primary mt-4 w-full disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         :disabled="!canSearch"
         @click="search"
       >
-        <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-        Procurar receitas
+        🔍 Procurar receitas
       </button>
     </section>
-    <PersonalFiltersToggle />
-    </div>
 
     <GenAIStatus
       :loading="loading"
@@ -218,7 +227,7 @@ function search() {
     <p
       v-if="noResults"
       data-testid="recipes-no-results"
-      class="rounded-2xl border-2 border-dashed border-gray-200 px-6 py-10 text-center text-gray-500"
+      class="py-8 text-center text-gray-500"
     >
       Não foram encontradas receitas com estes ingredientes.
     </p>
@@ -226,7 +235,7 @@ function search() {
     <p
       v-if="pantryAddError"
       data-testid="recipes-pantry-add-error"
-      class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+      class="mb-4 text-red-600"
       role="alert"
     >
       {{ pantryAddError }}
@@ -235,7 +244,7 @@ function search() {
     <p
       v-if="saveError"
       data-testid="recipes-save-error"
-      class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+      class="mb-4 text-red-600"
       role="alert"
     >
       {{ saveError }}
@@ -244,7 +253,7 @@ function search() {
     <section
       v-if="!loading && cards.length > 0"
       data-testid="recipes-grid"
-      class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       <RecipeCard
         v-for="card in cards"

@@ -44,28 +44,25 @@ function summary(recipe) {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl px-4 pt-5 text-gray-800 sm:px-6 md:pt-8" data-testid="recipes-screen">
-    <header class="mb-6 md:mb-8">
-      <h1 class="page-title">Receitas guardadas</h1>
-      <p v-if="!loading && store.recipes.length" class="page-subtitle">
-        {{ store.recipes.length === 1 ? '1 receita' : `${store.recipes.length} receitas` }} para cozinhar sem internet.
-      </p>
-    </header>
+  <div class="mx-auto max-w-3xl px-4 py-6" data-testid="recipes-screen">
+    <RouterLink to="/" class="mb-4 inline-block text-sm font-semibold text-gray-500 hover:text-gray-800">
+      ← Início
+    </RouterLink>
+    <h1 class="mb-6 mt-0 text-3xl font-extrabold text-gray-800">📖 Receitas Guardadas</h1>
 
     <p v-if="loading" class="text-gray-500" data-testid="recipes-loading">A carregar receitas…</p>
 
-    <p v-else-if="store.error" class="rounded-xl bg-red-50 px-4 py-3 font-medium text-red-700" role="alert" data-testid="recipes-error">
+    <p v-else-if="store.error" class="font-medium text-red-500" role="alert" data-testid="recipes-error">
       Não foi possível ler as receitas guardadas neste dispositivo.
     </p>
 
     <div
       v-else-if="store.recipes.length === 0"
-      class="rounded-[1.25rem] border-2 border-dashed border-gray-200 bg-surface/60 px-6 py-14 text-center text-gray-500"
+      class="rounded-xl border-2 border-dashed border-gray-200 bg-slate-50 px-4 py-12 text-center text-gray-500"
       data-testid="recipes-empty"
     >
-      <svg class="mx-auto mb-3 h-10 w-10 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-3.8-6 3.8v-16a1 1 0 0 1 1-1z" /></svg>
+      <div class="mb-2 text-4xl opacity-50">📖</div>
       Ainda não guardaste nenhuma receita.
-      <RouterLink to="/receitas" class="mt-4 flex w-fit mx-auto btn-secondary h-10 text-sm">Procurar receitas</RouterLink>
     </div>
 
     <template v-else>
@@ -73,33 +70,31 @@ function summary(recipe) {
 
       <p
         v-if="visibleRecipes.length === 0"
-        class="rounded-[1.25rem] border-2 border-dashed border-gray-200 bg-surface/60 px-6 py-10 text-center text-gray-500"
+        class="rounded-xl border-2 border-dashed border-gray-200 bg-slate-50 px-4 py-8 text-center text-gray-500"
         data-testid="collection-empty"
       >
-        Esta coleção ainda não tem receitas. Junta receitas no botão «Coleções» de cada receita.
+        Esta coleção ainda não tem receitas. Junta receitas no botão «📁 Coleções» de cada receita.
       </p>
 
-      <ul v-else class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="recipe in visibleRecipes" :key="recipe.id" class="flex">
+      <ul v-else class="m-0 flex list-none flex-col gap-3 p-0">
+        <li v-for="recipe in visibleRecipes" :key="recipe.id">
           <RouterLink
             :to="{ name: 'recipe-detail', params: { id: recipe.id } }"
-            class="group flex w-full flex-col gap-1.5 rounded-[1.25rem] border border-gray-200 bg-surface p-5 text-inherit no-underline shadow-[var(--shadow-card)] transition-colors hover:border-green-300"
+            class="flex flex-col gap-1 rounded-xl border border-gray-200 bg-slate-50 p-4 text-inherit no-underline transition-colors hover:border-slate-300"
             data-testid="recipe-card"
           >
-            <strong class="font-display text-lg font-bold leading-snug tracking-tight text-gray-900 group-hover:text-green-800" data-testid="recipe-card-title">{{ recipe.title }}</strong>
+            <strong class="text-lg text-gray-800" data-testid="recipe-card-title">{{ recipe.title }}</strong>
             <span class="text-sm text-gray-500" data-testid="recipe-card-summary">{{ summary(recipe) }}</span>
-            <span class="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-              <span
-                class="rounded-md px-2 py-0.5 text-xs font-semibold"
-                :class="timesCookedCount(recipe) > 0 ? 'bg-amber-100 text-amber-900' : 'bg-gray-100 text-gray-500'"
-                data-testid="recipe-card-times-cooked"
-                :data-count="timesCookedCount(recipe)"
-              >
-                🍳 {{ formatTimesCooked(timesCookedCount(recipe)) }}
-              </span>
-              <span v-if="collectionNames(recipe)" class="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700" data-testid="recipe-card-collections">
-                {{ collectionNames(recipe) }}
-              </span>
+            <span
+              class="text-sm font-semibold"
+              :class="timesCookedCount(recipe) > 0 ? 'text-amber-700' : 'text-gray-400'"
+              data-testid="recipe-card-times-cooked"
+              :data-count="timesCookedCount(recipe)"
+            >
+              🍳 {{ formatTimesCooked(timesCookedCount(recipe)) }}
+            </span>
+            <span v-if="collectionNames(recipe)" class="text-sm text-sky-700" data-testid="recipe-card-collections">
+              📁 {{ collectionNames(recipe) }}
             </span>
           </RouterLink>
         </li>

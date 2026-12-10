@@ -1,11 +1,8 @@
 <template>
-  <div class="flex w-full flex-col items-center gap-4 p-1">
-    <div class="text-center">
-      <h2 class="m-0 text-lg font-bold text-gray-900">Ler código numa imagem</h2>
-      <p class="m-0 mt-1 text-sm text-gray-500">Usa uma foto nítida do código de barras.</p>
-    </div>
+  <div class="flex flex-col items-center p-5 w-full">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">Carregar Imagem do Produto</h2>
 
-    <div class="w-full max-w-md rounded-2xl bg-surface p-5 text-center">
+    <div class="w-full max-w-md bg-white p-6 rounded-xl border-2 border-dashed border-gray-300 text-center hover:bg-gray-50 transition-colors">
       
       <!-- Escondido: O input real do ficheiro -->
       <input 
@@ -17,11 +14,11 @@
       />
 
       <div v-if="!imagePreview" class="flex flex-col items-center gap-3">
-        <svg class="h-10 w-10 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9.5" r="1.5" /><path d="m20 15-4.5-4.5L6 20" /></svg>
-        <p class="m-0 font-medium text-gray-600">Tira uma foto ou escolhe da galeria</p>
+        <span class="text-4xl">🖼️</span>
+        <p class="text-gray-600 font-medium">Tira uma foto ou escolhe da galeria</p>
         <button 
           @click="triggerFileInput"
-          class="btn-primary mt-1"
+          class="bg-[#42b883] hover:bg-[#33a06f] text-white font-semibold py-2 px-6 rounded-lg transition-colors shadow-sm mt-2"
         >
           Escolher Imagem
         </button>
@@ -29,21 +26,21 @@
 
       <!-- Pré-visualização da imagem carregada -->
       <div v-else class="flex flex-col items-center">
-        <img :src="imagePreview" ref="imageElement" alt="Imagem escolhida" class="mb-4 max-h-64 rounded-xl object-contain" />
+        <img :src="imagePreview" ref="imageElement" class="max-h-64 object-contain rounded-lg shadow-sm mb-4" />
         
         <div class="flex gap-3">
           <button 
             @click="triggerFileInput"
-            class="btn-secondary"
+            class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors"
           >
             Mudar Imagem
           </button>
           <button 
             @click="scanImage"
             :disabled="isScanning"
-            class="btn-primary"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
           >
-            <span v-if="isScanning" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
+            <span v-if="isScanning" class="animate-spin">⏳</span>
             Ler Código
           </button>
         </div>
@@ -51,8 +48,8 @@
     </div>
 
     <!-- Mensagens de Erro (Segue o teu padrão) -->
-    <div v-if="erro" class="w-full max-w-md rounded-2xl border border-red-200 bg-red-50 p-4 text-center" role="alert">
-      <h3 class="m-0 mb-2 text-base font-bold text-red-800">{{ erro.titulo }}</h3>
+    <div v-if="erro" class="mt-5 p-4 bg-red-50 border-2 border-red-500 rounded-lg w-full max-w-md text-center shadow-sm">
+      <h3 class="text-lg font-bold text-red-800 mb-2">{{ erro.titulo }}</h3>
       <p class="text-red-700 mb-1">{{ erro.mensagem }}</p>
       <p class="text-sm text-red-600 opacity-90">{{ erro.comoResolver }}</p>
     </div>
