@@ -1,11 +1,5 @@
-// Funções puras de apoio à US-03 (testáveis sem interface).
-
 export const UNITS = ['g', 'kg', 'ml', 'L', 'un']
 
-/**
- * "400 g" -> { quantity: 400, unit: 'g' } ; "1 L" -> { quantity: 1, unit: 'L' }
- * "33 cl" -> { quantity: 330, unit: 'ml' }. Se não perceber, devolve {}.
- */
 export function parseQuantity(text) {
   const m = String(text ?? '').trim().match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l|un)?\b/i)
   if (!m) return {}
@@ -19,7 +13,6 @@ export function parseQuantity(text) {
   return { quantity, unit }
 }
 
-// Palavras das categorias do Open Food Facts -> categorias da app
 const CATEGORY_KEYWORDS = [
   ['Dairy', ['dairies', 'milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream']],
   ['Beverages', ['beverages', 'drinks', 'water', 'juice', 'soda']],
@@ -31,7 +24,6 @@ const CATEGORY_KEYWORDS = [
   ['Spices & Condiments', ['spice', 'sauce', 'condiment', 'oil', 'vinegar', 'salt']],
 ]
 
-/** Tenta adivinhar a categoria da app a partir da categoria do produto (ou 'Other'). */
 export function guessCategory(productCategory, available = []) {
   const text = String(productCategory ?? '').toLowerCase()
   for (const [category, words] of CATEGORY_KEYWORDS) {
@@ -42,9 +34,6 @@ export function guessCategory(productCategory, available = []) {
   return available.includes('Other') || available.length === 0 ? 'Other' : available[0]
 }
 
-/**
- * Valida o formulário de item. Devolve um objeto { campo: 'mensagem' } (vazio = válido).
- */
 export function validateItem(item) {
   const errors = {}
   if (!String(item.name ?? '').trim()) errors.name = 'O nome é obrigatório.'
@@ -53,6 +42,25 @@ export function validateItem(item) {
   if (!Number.isFinite(q) || q <= 0) errors.quantity = 'A quantidade deve ser maior que 0.'
   else if (item.unit === 'un' && !Number.isInteger(q)) errors.quantity = 'Em unidades, usa números inteiros.'
   if (!item.unit) errors.unit = 'Escolhe uma unidade.'
-  if (item.expiresOn && Number.isNaN(Date.parse(item.expiresOn))) errors.expiresOn = 'Data inválida.'
+
+  const rawExpiry = String(item.expiresOn ?? '').trim()
+  if (!rawExpiry) {
+    errors.expiresOn = 'A data de validade é obrigatória.'
+  } else {
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(rawExpiry)
+      ? new Date(`${rawExpiry}T00:00:00`)
+      : new Date(rawExpiry)
+    if (Number.isNaN(parsed.getTime())) {
+      errors.expiresOn = 'Data inválida.'
+    } else {
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      parsed.setHours(0, 0, 0, 0)
+      if (parsed < today) {
+        errors.expiresOn = 'A data de validade não pode ser anterior a hoje.'
+      }
+    }
+  }
+
   return errors
 }

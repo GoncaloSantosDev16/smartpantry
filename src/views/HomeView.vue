@@ -14,27 +14,32 @@ import ProfileSwitcher from '@/components/ProfileSwitcher.vue'
 import NewCategoryModal from '@/components/NewCategoryModal.vue'
 import { useCategoriesStore } from '@/stores/categories'
 
-// --- ESTADOS DA DESPENSA ---
 const pantry = usePantryStore();
 const pantryItems = computed(() => pantry.items);
-const activeInputMode = ref('manual'); // Pode ser: 'manual', 'camera', ou 'upload'
+const activeInputMode = ref('manual');
 const isShoppingListOpen = ref(false);
 
 const newItemName = ref('')
 const newItemQty = ref(1)
 const newItemUnit = ref('un')
 const newItemCategory = ref('Other')
-const newItemExpiration = ref('') // US-06: AAAA-MM-DD (input type="date")
+const newItemExpiration = ref('')
 const formErrors = ref({})
 
-// "un" só aceita inteiros (como na lista de compras): ao mudar para unidades arredonda.
+const todayDate = computed(() => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+})
+
 watch(newItemUnit, (u) => {
   if (u === 'un' && newItemQty.value !== '' && newItemQty.value != null) {
     newItemQty.value = Math.max(1, Math.round(Number(newItemQty.value) || 1))
   }
 })
 
-// US-05: categorias personalizadas (Pinia + Dexie)
 const categoriesStore = useCategoriesStore()
 const isCategoryModalOpen = ref(false)
 const allCategories = computed(() => categoriesStore.all)
@@ -48,8 +53,6 @@ async function onCategoryCreated(name) {
   }
 }
 
-
-// NOVO: Estado para controlar a edição (US-04)
 const editingId = ref(null);
 
 // --- ESTADOS DAS APIs ---
@@ -57,19 +60,15 @@ const result = ref(null)
 const productId = ref('')
 const isLoading = ref(false)
 
-// CARREGAR OS DADOS (US-04 - Listar)
 onMounted(async () => {
   await pantry.load();
   await categoriesStore.load();
 });
 
-// --- LÓGICA DO FORMULÁRIO (US-03 Adicionar & US-04 Editar) ---
 function setInputMode(mode) {
-  // Se clicar no modo que já está ativo, volta para o manual (fechar)
   activeInputMode.value = activeInputMode.value === mode ? 'manual' : mode;
 }
 
-// NOVO: Função para limpar o formulário e resetar estados
 function resetForm() {
   newItemName.value = "";
   newItemQty.value = 1;
@@ -98,10 +97,8 @@ async function handleAddItem() {
 
   try {
     if (editingId.value) {
-      // US-04: ATUALIZAR ITEM EXISTENTE
       await pantry.updateItem(editingId.value, itemToValidate)
     } else {
-      // US-03: ADICIONAR NOVO ITEM
       await pantry.addItem(itemToValidate);
     }
 
@@ -112,9 +109,6 @@ async function handleAddItem() {
   }
 }
 
-// --- LÓGICA DE EDITAR E REMOVER (US-04) ---
-
-// Iniciar edição
 function startEdit(item) {
   editingId.value = item.id
   newItemName.value = item.name
@@ -127,7 +121,6 @@ function startEdit(item) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Remover item
 async function removeItem(id) {
   try {
     await pantry.removeItem(id);
@@ -137,9 +130,8 @@ async function removeItem(id) {
   }
 }
 
-// --- LÓGICA DA CÂMARA ---
 async function handleScan(barcode) {
-  activeInputMode.value = 'manual'; // Volta ao modo manual após ler
+  activeInputMode.value = 'manual';
   isLoading.value = true;
 
   try {
@@ -148,7 +140,6 @@ async function handleScan(barcode) {
 
     const apiProduct = apiResult?.product || {};
 
-    // 1. Atualizado: Procura por 'name' primeiro (para apanhar "Nutella")
     newItemName.value = apiProduct.name || apiProduct.product_name || `Produto (${barcode})`;
 
     if (apiProduct.quantity) {
@@ -157,14 +148,11 @@ async function handleScan(barcode) {
       if (parsed.unit) newItemUnit.value = parsed.unit;
     }
 
-    // 2. Atualizado: Procura por 'category' primeiro (para apanhar "breakfasts")
-    // Substitui o bloco "if (apiProduct.categories) { ... }" por isto:
     const apiCategory = apiProduct.category || apiProduct.categories;
     if (apiCategory) {
       newItemCategory.value = apiCategory;
     }
 
-    // Assegurar que não estamos em modo de edição ao adicionar via scanner
     editingId.value = null;
     await handleAddItem();
 
@@ -282,7 +270,6 @@ async function testRecipes() {
           </div>
         </div>
 
-        <!-- RENDERIZAÇÃO CONDICIONAL DOS COMPONENTES DE LEITURA -->
         <div
           v-if="activeInputMode === 'camera'"
           data-testid="scanner-panel"

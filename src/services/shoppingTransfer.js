@@ -1,11 +1,8 @@
-// US-25 — Transferir os itens comprados da lista de compras para a despensa, em lote.
-// Funções puras: o painel (ShoppingTransferPanel) e o store da lista usam-nas.
 import { guessCategory } from './pantryHelpers'
 import { normalizeName, toEnglishIngredient } from './ingredientTranslation'
 
 export const DEFAULT_TRANSFER_CATEGORY = 'Outro'
 
-// guessCategory devolve categorias do Open Food Facts (em inglês): mapeia para as da app.
 const APP_CATEGORY = {
   Dairy: 'Laticínios',
   Beverages: 'Bebidas',
@@ -14,7 +11,6 @@ const APP_CATEGORY = {
   'Grains & Pasta': 'Cereais',
 }
 
-/** Categoria sugerida para um produto pelo nome ("Leite" -> "Laticínios"). */
 export function suggestCategory(name, available = []) {
   const english = toEnglishIngredient(name)
   const guessed = APP_CATEGORY[guessCategory(`${normalizeName(name)} ${english}`)]
@@ -22,7 +18,6 @@ export function suggestCategory(name, available = []) {
   return DEFAULT_TRANSFER_CATEGORY
 }
 
-/** "2" -> 2 ; "1,5" -> 1.5 ; "" -> null */
 export function parseTransferQuantity(value) {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
   const text = String(value ?? '').trim().replace(',', '.')
@@ -31,10 +26,6 @@ export function parseTransferQuantity(value) {
   return Number.isFinite(n) ? n : null
 }
 
-/**
- * SCRUM-168 — Linhas do ecrã de transferência, uma por item comprado.
- * Proposta: a quantidade e a unidade da lista, categoria sugerida pelo nome, sem validade.
- */
 export function buildTransferLines(shoppingItems = [], { categories = [] } = {}) {
   return shoppingItems
     .filter((item) => item?.checked && String(item.name ?? '').trim())
@@ -49,7 +40,6 @@ export function buildTransferLines(shoppingItems = [], { categories = [] } = {})
     }))
 }
 
-/** Erros de uma linha ({ quantity?, category?, expirationDate? }); vazio = válida (ou excluída). */
 export function validateTransferLine(line) {
   const errors = {}
   if (!line?.included) return errors
@@ -57,16 +47,31 @@ export function validateTransferLine(line) {
   if (q === null || q <= 0) errors.quantity = 'A quantidade deve ser maior que 0.'
   else if (line.unit === 'un' && !Number.isInteger(q)) errors.quantity = 'Em unidades, usa números inteiros.'
   if (!String(line.category ?? '').trim()) errors.category = 'Escolhe uma categoria.'
-  if (line.expirationDate && Number.isNaN(Date.parse(line.expirationDate))) errors.expirationDate = 'Data inválida.'
+
+  const rawExpiry = String(line.expirationDate ?? '').trim()
+  if (!rawExpiry) {
+    errors.expirationDate = 'A data de validade é obrigatória.'
+  } else {
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(rawExpiry)
+      ? new Date(`${rawExpiry}T00:00:00`)
+      : new Date(rawExpiry)
+    if (Number.isNaN(parsed.getTime())) {
+      errors.expirationDate = 'Data inválida.'
+    } else {
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      parsed.setHours(0, 0, 0, 0)
+      if (parsed < today) {
+        errors.expirationDate = 'A data de validade não pode ser anterior a hoje.'
+      }
+    }
+  }
+
   return errors
 }
 
 export const hasTransferErrors = (lines = []) => lines.some((l) => Object.keys(validateTransferLine(l)).length > 0)
 
-/**
- * SCRUM-169 — O que gravar: itens novos para a despensa e ids a tirar da lista de compras.
- * Só as linhas incluídas. Lança erro se alguma for inválida.
- */
 export function planTransfer(lines = []) {
   if (hasTransferErrors(lines)) throw new Error('Há itens com dados inválidos.')
   const included = lines.filter((l) => l.included)

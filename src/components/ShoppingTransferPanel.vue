@@ -15,6 +15,14 @@ const lines = ref([]);
 const saving = ref(false);
 const saveError = ref("");
 
+const todayDate = computed(() => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+});
+
 onMounted(async () => {
   if (!categories.loaded) await categories.load();
   lines.value = buildTransferLines(store.checkedItems, { categories: categories.all });
@@ -107,6 +115,7 @@ async function confirm() {
             <input
               v-model="line.expirationDate"
               type="date"
+              :min="todayDate"
               data-testid="transfer-item-expiration"
               class="flex-1 rounded-lg border border-gray-300 p-2"
               :disabled="!line.included"
