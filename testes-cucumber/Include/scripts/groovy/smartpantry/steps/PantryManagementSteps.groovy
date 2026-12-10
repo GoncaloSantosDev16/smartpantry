@@ -1,5 +1,7 @@
 package smartpantry.steps
 
+import java.time.LocalDate
+
 import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.util.KeywordUtil
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
@@ -45,8 +47,10 @@ public class PantryManagementSteps {
     public void pantryHasProduct(String name) {
         waitForForm()
         Suporte.escreverCampo('input-name', name)
+        // SCRUM-178: a validade é obrigatória
+        Suporte.escreverCampo('item-expiration', LocalDate.now().plusDays(30).toString())
         Suporte.clicar(Suporte.porTestId('btn-add-item'))
-        WebUI.waitForElementPresent(nameInList(name), Suporte.ESPERA)
+        Suporte.esperarPresente(nameInList(name))
     }
 
     // ----------------------------------------------------------------- When
@@ -66,6 +70,13 @@ public class PantryManagementSteps {
     @When("^I set the product quantity to \"([^\"]*)\"\$")
     public void setQuantity(String quantity) {
         Suporte.escreverCampo('input-quantity', quantity)
+    }
+
+    // SCRUM-178: a validade é obrigatória e não pode ser anterior a hoje.
+    // Aceita "I set ..." e "set ..." (o ManualEntryFallback.feature escreve sem "I").
+    @When("^(?:I )?set the product expiry date to (-?\\d+) days? from today\$")
+    public void setExpiry(int days) {
+        Suporte.escreverCampo('item-expiration', LocalDate.now().plusDays(days).toString())
     }
 
     @When("^I submit the product form\$")
@@ -111,6 +122,28 @@ public class PantryManagementSteps {
     @Then("^the pantry no longer lists the product \"([^\"]*)\"\$")
     public void pantryNoLongerLists(String name) {
         WebUI.verifyElementNotPresent(nameInList(name), Suporte.ESPERA)
+    }
+
+    @Then("^I see an error saying the expiry date is required\$")
+    public void expiryRequiredError() {
+        String texto = Suporte.texto(Suporte.porTestId('error-expiration'))
+        if (!texto.contains('obrigatória')) {
+            Suporte.falhar("The expiry error should say it is required but says '" + texto + "'.")
+        }
+    }
+
+    @Then("^the past expiry date is rejected\$")
+    public void pastExpiryRejected() {
+        // O campo tem min = hoje: o browser bloqueia o formulário. Se o browser deixar
+        // passar, tem de ser a app a mostrar o erro. Qualquer um dos dois serve.
+        Object bloqueado = WebUI.executeJavaScript('''
+            var campo = document.querySelector("[data-testid='item-expiration']")
+            var erro = document.querySelector("[data-testid='error-expiration']")
+            return (!!campo && !campo.checkValidity()) || (!!erro && erro.textContent.indexOf('anterior') >= 0)
+        ''', null)
+        if (bloqueado != true) {
+            Suporte.falhar('A past expiry date was accepted.')
+        }
     }
 
     @Then("^I see an error saying the product name is required\$")

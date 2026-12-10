@@ -39,6 +39,7 @@ class ExportDataSteps {
 
 		// SCRUM-177: o cenário fala de "profile and ingredient", por isso junta mesmo um ingrediente.
 		Suporte.escreverCampo('input-name', 'Arroz')
+		Suporte.escreverCampo('item-expiration', java.time.LocalDate.now().plusDays(30).toString())
 		Suporte.clicar(byTestId('btn-add-item'))
 		Suporte.esperarPresente(Suporte.porCss("[data-testid='pantry-item'][data-name='Arroz']"))
 	}

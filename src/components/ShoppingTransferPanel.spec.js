@@ -13,6 +13,13 @@ const settle = async () => {
     await flushPromises()
   }
 }
+// Datas relativas a hoje (AAAA-MM-DD, hora local): os testes não envelhecem com o calendário.
+const diasDepois = (n) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 const q = (sel) => document.body.querySelector(sel)
 const qa = (sel) => [...document.body.querySelectorAll(sel)]
 const row = (name) => q(`[data-testid="transfer-item"][data-name="${name}"]`)
@@ -56,13 +63,14 @@ describe('ShoppingTransferPanel (US-25 / SCRUM-168)', () => {
     await openDrawer()
     await click(q('[data-testid="shopping-transfer-start"]'))
     await type(row('Leite').querySelector('[data-testid="transfer-item-qty"]'), '1')
-    await type(row('Leite').querySelector('[data-testid="transfer-item-expiration"]'), '2026-12-10')
+    await type(row('Leite').querySelector('[data-testid="transfer-item-expiration"]'), diasDepois(7))
+    await type(row('Ovos').querySelector('[data-testid="transfer-item-expiration"]'), diasDepois(14))
     await click(q('[data-testid="shopping-transfer-confirm"]'))
 
     const pantry = await db.pantryItems.toArray()
     expect(pantry.map((i) => [i.name, i.quantity, i.unit, i.category, i.expirationDate])).toEqual([
-      ['Leite', 1, 'L', 'Laticínios', '2026-12-10'],
-      ['Ovos', 12, 'un', 'Outro', null],
+      ['Leite', 1, 'L', 'Laticínios', diasDepois(7)],
+      ['Ovos', 12, 'un', 'Outro', diasDepois(14)],
     ])
     expect(q('[data-testid="shopping-transfer-done"]').textContent).toContain('2 itens')
     expect(qa('[data-testid="shopping-item"]').map((e) => e.dataset.name)).toEqual(['Pão'])
@@ -73,6 +81,7 @@ describe('ShoppingTransferPanel (US-25 / SCRUM-168)', () => {
     await click(q('[data-testid="shopping-transfer-start"]'))
     await click(row('Ovos').querySelector('[data-testid="transfer-item-toggle"]'))
     expect(row('Ovos').dataset.included).toBe('false')
+    await type(row('Leite').querySelector('[data-testid="transfer-item-expiration"]'), diasDepois(7))
     await click(q('[data-testid="shopping-transfer-confirm"]'))
     expect((await db.pantryItems.toArray()).map((i) => i.name)).toEqual(['Leite'])
     expect(q('[data-testid="shopping-item"][data-name="Ovos"]').dataset.checked).toBe('true')
@@ -86,6 +95,13 @@ describe('ShoppingTransferPanel (US-25 / SCRUM-168)', () => {
     expect(q('[data-testid="shopping-transfer-confirm"]').disabled).toBe(true)
     await type(row('Ovos').querySelector('[data-testid="transfer-item-qty"]'), '0')
     expect(row('Ovos').querySelector('[data-testid="transfer-item-error"]').textContent).toMatch(/maior que 0/)
+  })
+
+  it('SCRUM-178: sem validade não deixa confirmar', async () => {
+    await openDrawer()
+    await click(q('[data-testid="shopping-transfer-start"]'))
+    expect(row('Leite').querySelector('[data-testid="transfer-item-error"]').textContent).toMatch(/obrigatória/)
+    expect(q('[data-testid="shopping-transfer-confirm"]').disabled).toBe(true)
   })
 
   it('cancelar volta à lista sem mexer em nada', async () => {

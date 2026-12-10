@@ -9,5 +9,6 @@ Feature: Manual Entry Fallback (US-08)
     When they fill the name with "Virgin Olive Oil"
     And select the category "Other"
     And set the quantity to "1" and the unit to "L"
+    And set the product expiry date to 30 days from today
     And click the "Add Item" button
     Then the product "Virgin Olive Oil" should appear in the pantry list

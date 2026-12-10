@@ -11,8 +11,22 @@ Feature: Pantry management
     When I fill in the product name with "Arroz Agulha"
     And I choose the category "Outro"
     And I set the product quantity to "2"
+    And I set the product expiry date to 30 days from today
     And I submit the product form
     Then the pantry lists the product "Arroz Agulha"
+
+  Scenario: The expiry date is required
+    When I fill in the product name with "Arroz Agulha"
+    And I submit the product form
+    Then I see an error saying the expiry date is required
+    And the pantry no longer lists the product "Arroz Agulha"
+
+  Scenario: A past expiry date is not accepted
+    When I fill in the product name with "Arroz Agulha"
+    And I set the product expiry date to -1 days from today
+    And I submit the product form
+    Then the past expiry date is rejected
+    And the pantry no longer lists the product "Arroz Agulha"
 
   Scenario: The product name is required
     When I submit the product form without a name

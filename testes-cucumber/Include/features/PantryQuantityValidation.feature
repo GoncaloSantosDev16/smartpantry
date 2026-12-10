@@ -8,6 +8,7 @@ Feature: Quantity validation in the product form
   #   unit "un"           -> min="1"   step="1"   (whole numbers only)
   #   other units (kg...) -> min="0.1" step="0.1"
   # The browser shows its own validation pop-up and blocks the form.
+  # The expiry date is mandatory (SCRUM-178), so the accepted cases set one.
 
   Background:
     Given I have completed the onboarding
@@ -34,6 +35,7 @@ Feature: Quantity validation in the product form
     When I fill in the product name with "Ovos"
     And I choose the product unit "un"
     And I set the product quantity to "12"
+    And I set the product expiry date to 30 days from today
     And I submit the product form
     Then the product quantity is accepted by the browser
     And the pantry lists the product "Ovos" with quantity "12"
@@ -42,6 +44,7 @@ Feature: Quantity validation in the product form
     When I fill in the product name with "Arroz"
     And I choose the product unit "kg"
     And I set the product quantity to "0.1"
+    And I set the product expiry date to 30 days from today
     And I submit the product form
     Then the product quantity is accepted by the browser
     And the pantry lists the product "Arroz" with quantity "0.1"
@@ -50,6 +53,7 @@ Feature: Quantity validation in the product form
     When I fill in the product name with "Leite"
     And I choose the product unit "L"
     And I set the product quantity to "1.5"
+    And I set the product expiry date to 30 days from today
     And I submit the product form
     Then the pantry lists the product "Leite" with quantity "1.5"
 

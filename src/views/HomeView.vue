@@ -371,18 +371,19 @@ async function handleScan(barcode) {
 
           <div class="flex flex-col gap-1.5">
             <label class="field-label" for="item-expiration">
-              Validade <span class="font-normal text-gray-500">(opcional)</span>
+              Validade
             </label>
             <input
               id="item-expiration"
               v-model="newItemExpiration"
               data-testid="item-expiration"
               type="date"
+              :min="todayDate"
               class="cursor-pointer"
               @click="openPicker"
               :class="{ 'has-error': formErrors.expiresOn }"
             />
-            <span v-if="formErrors.expiresOn" class="text-xs font-medium text-red-600">{{ formErrors.expiresOn }}</span>
+            <span v-if="formErrors.expiresOn" data-testid="error-expiration" class="text-xs font-medium text-red-600">{{ formErrors.expiresOn }}</span>
           </div>
 
           <div class="mt-1 flex gap-2">

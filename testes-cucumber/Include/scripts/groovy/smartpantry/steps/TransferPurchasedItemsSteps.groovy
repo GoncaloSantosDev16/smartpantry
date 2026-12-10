@@ -134,9 +134,24 @@ public class TransferPurchasedItemsSteps {
         mudarCampo(nome, 'transfer-item-qty', quantidade)
     }
 
-    @When("^for \"([^\"]*)\" I set the expiry in (\\d+) days?\$")
+    @When("^for \"([^\"]*)\" I set the expiry in (-?\\d+) days?\$")
     public void definirValidade(String nome, int dias) {
         mudarCampo(nome, 'transfer-item-expiration', LocalDate.now().plusDays(dias).toString())
+    }
+
+    // SCRUM-178: a validade é obrigatória; preenche a de todas as linhas de uma vez.
+    @When("^every item in the transfer expires in (\\d+) days?\$")
+    public void todosExpiramEm(int dias) {
+        String data = LocalDate.now().plusDays(dias).toString()
+        List nomes = (List) WebUI.executeJavaScript('''
+            return Array.prototype.map.call(
+                document.querySelectorAll("[data-testid='transfer-item']"),
+                function (linha) { return linha.getAttribute('data-name') })
+        ''', null)
+        if (nomes == null || nomes.isEmpty()) {
+            Suporte.falhar('The transfer has no items.')
+        }
+        nomes.each { String nome -> mudarCampo(nome, 'transfer-item-expiration', data) }
     }
 
     @When("^I leave \"([^\"]*)\" out of the transfer\$")
