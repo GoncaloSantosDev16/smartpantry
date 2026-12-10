@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { lookupProduct } from '@/services/productsApi'
+import { searchRecipes } from '@/services/recipesApi'
 import BarcodeScanner from '@/components/BarcodeScanner.vue'
 import ImageBarcodeUpload from '@/components/ImageBarcodeUpload.vue'
 import ShoppingListButton from '@/components/ShoppingListButton.vue'
@@ -10,11 +11,7 @@ import { usePantryStore } from '@/stores/pantry'
 import { isExpiringSoon, isExpired, expiryLabel } from '@/services/expiration'
 import ExpiringAlert from '@/components/ExpiringAlert.vue'
 import ProfileSwitcher from '@/components/ProfileSwitcher.vue'
-import AppLogo from '@/components/AppLogo.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
 import NewCategoryModal from '@/components/NewCategoryModal.vue'
-import CategorySelect from '@/components/CategorySelect.vue'
-import { openPicker } from '@/services/openPicker'
 import { useCategoriesStore } from '@/stores/categories'
 
 const pantry = usePantryStore();
@@ -57,24 +54,10 @@ async function onCategoryCreated(name) {
 }
 
 const editingId = ref(null);
-const formSection = ref(null);
 
-const pantrySummary = computed(() => {
-  const total = pantryItems.value.length
-  if (total === 0) return 'Ainda não tens produtos guardados.'
-  const produtos = total === 1 ? '1 produto' : `${total} produtos`
-  const aExpirar = pantry.expiringCount
-  if (aExpirar === 0) return `${produtos}, nenhum a expirar nos próximos dias.`
-  return `${produtos}, ${aExpirar} a expirar em breve.`
-})
-
-function freshness(item) {
-  if (!item.expirationDate) return 'none'
-  if (isExpired(item, pantry.now)) return 'expired'
-  if (isExpiringSoon(item, pantry.now)) return 'soon'
-  return 'fresh'
-}
-
+// --- ESTADOS DAS APIs ---
+const result = ref(null)
+const productId = ref('')
 const isLoading = ref(false)
 
 onMounted(async () => {
@@ -134,7 +117,8 @@ function startEdit(item) {
   newItemCategory.value = item.category
   newItemExpiration.value = item.expirationDate ?? ''
 
-  formSection.value?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  // Fazer scroll para o formulário no topo suavemente
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function removeItem(id) {
@@ -152,6 +136,7 @@ async function handleScan(barcode) {
 
   try {
     const apiResult = await lookupProduct(barcode);
+    result.value = apiResult;
 
     const apiProduct = apiResult?.product || {};
 
@@ -177,79 +162,110 @@ async function handleScan(barcode) {
     isLoading.value = false;
   }
 }
+
+// --- LÓGICA DE TESTE DAS APIs ---
+async function testProduct() {
+  if (!productId.value) return;
+  isLoading.value = true;
+  result.value = null;
+  try {
+    result.value = await lookupProduct(productId.value);
+  } catch (error) {
+    result.value = { erro: "Falha ao procurar produto." };
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+async function testRecipes() {
+  isLoading.value = true;
+  result.value = null;
+  try {
+    result.value = await searchRecipes(['eggs', 'tomato', 'cheese'], {
+      diets: ['vegetarian'],
+      allergies: ['peanut'],
+      excludedIngredients: ['mushroom'],
+    });
+  } catch (error) {
+    result.value = { erro: "Falha ao procurar receitas." };
+  } finally {
+    isLoading.value = false;
+  }
+}
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl px-4 pt-5 text-gray-800 sm:px-6 md:pt-8" data-testid="home">
-    <header class="mb-6 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-6 md:mb-8 md:items-end">
-      <p class="col-start-1 row-start-1 m-0 min-w-0 md:hidden">
-        <AppLogo size="md" compact />
-      </p>
-
-      <div class="col-start-2 row-start-1 flex items-center gap-2">
-        <ThemeToggle class="md:hidden" />
+  <div class="max-w-4xl mx-auto py-8 px-4 text-gray-800 font-sans" data-testid="home">
+    <header class="text-center mb-10">
+      <div class="flex flex-wrap justify-end items-center gap-3 mb-4">
         <ProfileSwitcher />
+        <RouterLink
+          to="/receitas"
+          data-testid="recipes-link"
+          class="flex h-11 items-center gap-1 rounded-full border border-gray-200 bg-white px-3 text-sm font-semibold shadow-sm active:scale-95"
+        >
+          🍳 Receitas
+        </RouterLink>
+        <RouterLink
+          to="/sous-chef"
+          data-testid="sous-chef-link"
+          class="flex h-11 items-center gap-1 rounded-full border border-gray-200 bg-white px-3 text-sm font-semibold shadow-sm active:scale-95"
+        >
+          🧑‍🍳 Sous-Chef
+        </RouterLink>
+        <RouterLink
+          to="/receitas/guardadas"
+          data-testid="saved-recipes-link"
+          class="flex h-11 items-center gap-1 rounded-full border border-gray-200 bg-white px-3 text-sm font-semibold shadow-sm active:scale-95"
+        >
+          📖 Guardadas
+        </RouterLink>
         <ShoppingListButton @open="isShoppingListOpen = true" />
       </div>
-
-      <div class="col-span-2 row-start-2 md:col-span-1 md:col-start-1 md:row-start-1">
-        <h1 class="page-title">A tua despensa</h1>
-        <p class="page-subtitle" data-testid="pantry-summary">{{ pantrySummary }}</p>
-      </div>
+      <h1 class="text-4xl font-extrabold text-[#42b883] mb-2 tracking-tight">
+        🛒 SmartPantry
+      </h1>
+      <p class="text-gray-500 text-lg">
+        Adiciona itens à tua despensa & Testa a API
+      </p>
     </header>
 
     <ShoppingListDrawer v-model:open="isShoppingListOpen" />
 
-    <main class="flex flex-col gap-5 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start md:gap-6">
-      <section
-        ref="formSection"
-        class="card relative z-10 order-2 scroll-mt-4 md:order-1 md:sticky md:top-24"
-        :class="{ 'ring-2 ring-green-500/40': editingId }"
-      >
-        <div class="mb-5 flex flex-col gap-4">
-          <h2 class="m-0 text-xl font-bold text-gray-900" data-testid="form-title">
-            {{ editingId ? 'Editar Ingrediente' : 'Novo Ingrediente' }}
-          </h2>
+    <main class="flex flex-col gap-8">
+      <!-- US-06: ALERTA DE ITENS A EXPIRAR (48h) -->
+      <ExpiringAlert />
 
-          <div class="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1" role="group" aria-label="Como adicionar">
+    <!-- ZONA 1: ADICIONAR À DESPENSA -->
+      <section class="card">
+        <div class="flex flex-col mb-6 gap-4">
+          <h2 class="text-2xl font-bold text-gray-800 m-0" data-testid="form-title">{{ editingId ? '✏️ Editar Ingrediente' : '📦 Novo Ingrediente' }}</h2>
+
+          <!-- TABS DE SELEÇÃO DE MODO -->
+          <div class="flex bg-gray-100 p-1 rounded-lg w-full max-w-md mx-auto sm:mx-0">
             <button
               type="button"
               data-testid="tab-manual"
-              :aria-pressed="activeInputMode === 'manual'"
               @click="setInputMode('manual')"
-              :class="[
-                'flex h-9 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors',
-                activeInputMode === 'manual' ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800',
-              ]"
+              :class="['flex-1 py-2 px-3 text-sm font-semibold rounded-md transition-colors', activeInputMode === 'manual' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700']"
             >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /></svg>
-              Manual
+              ✍️ Manual
             </button>
             <button
               type="button"
               data-testid="tab-camera"
-              :aria-pressed="activeInputMode === 'camera'"
               @click="setInputMode('camera')"
-              :class="[
-                'flex h-9 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors',
-                activeInputMode === 'camera' ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800',
-              ]"
+              :class="['flex-1 py-2 px-3 text-sm font-semibold rounded-md transition-colors', activeInputMode === 'camera' ? 'bg-[#42b883] text-white shadow-sm' : 'text-gray-500 hover:text-gray-700']"
             >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><circle cx="12" cy="12.5" r="3.5" /></svg>
-              Câmara
+              📷 Câmara
             </button>
             <button
               type="button"
               data-testid="tab-upload"
-              :aria-pressed="activeInputMode === 'upload'"
               @click="setInputMode('upload')"
-              :class="[
-                'flex h-9 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors',
-                activeInputMode === 'upload' ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800',
-              ]"
+              :class="['flex-1 py-2 px-3 text-sm font-semibold rounded-md transition-colors', activeInputMode === 'upload' ? 'bg-blue-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700']"
             >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9.5" r="1.5" /><path d="m20 15-4.5-4.5L6 20" /></svg>
-              Imagem
+              🖼️ Imagem
             </button>
           </div>
         </div>
@@ -257,7 +273,7 @@ async function handleScan(barcode) {
         <div
           v-if="activeInputMode === 'camera'"
           data-testid="scanner-panel"
-          class="mb-5 rounded-2xl border border-dashed border-green-300 bg-green-50/60 p-4"
+          class="mb-6 border-2 border-dashed border-[#42b883] rounded-xl p-4 bg-green-50"
         >
           <BarcodeScanner @scanned="handleScan" />
         </div>
@@ -265,86 +281,67 @@ async function handleScan(barcode) {
         <div
           v-if="activeInputMode === 'upload'"
           data-testid="upload-panel"
-          class="mb-5 rounded-2xl border border-dashed border-green-300 bg-green-50/60 p-4"
+          class="mb-6 border-2 border-dashed border-blue-400 rounded-xl p-4 bg-blue-50"
         >
           <ImageBarcodeUpload @scanned="handleScan" />
         </div>
 
-        <p
-          v-if="isLoading"
-          class="mb-4 rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800"
-          role="status"
-        >
-          A procurar o produto…
-        </p>
+        <!-- FORMULÁRIO -->
+        <form @submit.prevent="handleAddItem" class="flex flex-col gap-5" data-testid="item-form">
+          <div class="flex flex-col sm:flex-row gap-4 items-start">
+            <div class="flex flex-col gap-1.5 w-full sm:flex-[2]">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Produto</label>
+              <input v-model="newItemName" data-testid="input-name" type="text" placeholder="Ex: Arroz agulha..."
+                :class="{ 'has-error': formErrors.name }" />
+              <span v-if="formErrors.name" data-testid="error-name" class="text-xs font-medium text-red-500">{{ formErrors.name }}</span>
+            </div>
 
-        <form @submit.prevent="handleAddItem" class="flex flex-col gap-4" data-testid="item-form">
-          <div class="flex flex-col gap-1.5">
-            <label class="field-label" for="item-name">Produto</label>
-            <input
-              id="item-name"
-              v-model="newItemName"
-              data-testid="input-name"
-              type="text"
-              placeholder="Ex: Arroz agulha"
-              autocomplete="off"
-              :class="{ 'has-error': formErrors.name }"
-            />
-            <span v-if="formErrors.name" data-testid="error-name" class="text-xs font-medium text-red-600">{{ formErrors.name }}</span>
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-baseline justify-between gap-2">
-              <label class="field-label" for="item-category">Categoria</label>
-              <button
+            <div class="flex flex-col gap-1.5 w-full sm:flex-1">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Categoria</label>
+              <input
+                v-model="newItemCategory"
+                data-testid="input-category"
+                list="category-options"
+                type="text"
+                placeholder="Seleciona ou escreve uma..."
+                :class="{ 'has-error': formErrors.category }"
+              />
+                            <button
                 type="button"
                 data-testid="btn-new-category"
-                class="-my-1.5 -mr-2 inline-flex min-h-7 items-center rounded-lg px-2 text-xs font-semibold text-green-700 hover:bg-green-50"
+                class="self-start text-xs font-semibold text-[#42b883] hover:underline"
                 @click="isCategoryModalOpen = true"
               >
                 + Nova categoria
               </button>
+              <datalist id="category-options">
+                <option v-for="cat in allCategories" :key="cat" :value="cat"></option>
+              </datalist>
+              <span
+                v-if="formErrors.category"
+                data-testid="error-category"
+                class="text-xs font-medium text-red-500"
+              >{{ formErrors.category }}</span>
             </div>
-            <CategorySelect
-              v-model="newItemCategory"
-              input-id="item-category"
-              data-testid="input-category"
-              :options="allCategories"
-              :invalid="Boolean(formErrors.category)"
-            />
-            <datalist id="category-options">
-              <option v-for="cat in allCategories" :key="cat" :value="cat"></option>
-            </datalist>
-            <span
-              v-if="formErrors.category"
-              data-testid="error-category"
-              class="text-xs font-medium text-red-600"
-            >{{ formErrors.category }}</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div class="flex min-w-0 flex-col gap-1.5">
-              <label class="field-label" for="item-quantity">Quantidade</label>
-              <input
-                id="item-quantity"
-                v-model="newItemQty"
-                data-testid="input-quantity"
-                type="number"
-                class="w-full min-w-0"
-                :min="newItemUnit === 'un' ? 1 : 0.1"
-                :step="newItemUnit === 'un' ? 1 : 0.1"
-                :class="{ 'has-error': formErrors.quantity }"
-              />
-              <span v-if="formErrors.quantity" data-testid="error-quantity" class="text-xs font-medium text-red-600">{{ formErrors.quantity }}</span>
+          <div class="flex flex-col sm:flex-row gap-4 items-start">
+            <div class="flex flex-col gap-1.5 w-full sm:flex-1">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Quantidade</label>
+              <input v-model="newItemQty" data-testid="input-quantity" type="number"
+                :min="newItemUnit === 'un' ? 1 : 0.1" :step="newItemUnit === 'un' ? 1 : 0.1"
+                :class="{ 'has-error': formErrors.quantity }" />
+              <span v-if="formErrors.quantity" data-testid="error-quantity" class="text-xs font-medium text-red-500">{{ formErrors.quantity }}</span>
             </div>
 
-            <div class="flex min-w-0 flex-col gap-1.5">
-              <label class="field-label" for="item-unit">Unidade</label>
+            <div class="flex flex-col gap-1.5 w-full sm:flex-1">
+              <label
+                class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                >Unidade</label
+              >
               <select
-                id="item-unit"
                 v-model="newItemUnit"
                 data-testid="select-unit"
-                class="w-full min-w-0"
                 :class="{ 'has-error': formErrors.unit }"
               >
                 <option v-for="u in UNITS" :key="u" :value="u">{{ u }}</option>
@@ -352,45 +349,28 @@ async function handleScan(barcode) {
               <span
                 v-if="formErrors.unit"
                 data-testid="error-unit"
-                class="text-xs font-medium text-red-600"
-              >{{ formErrors.unit }}</span>
+                class="text-xs font-medium text-red-500"
+                >{{ formErrors.unit }}</span
+              >
             </div>
-          </div>
 
-          <div class="flex flex-col gap-1.5">
-            <label class="field-label" for="item-expiration">
-              Validade
-            </label>
-            <input
-              id="item-expiration"
-              v-model="newItemExpiration"
-              data-testid="item-expiration"
-              type="date"
-              :min="todayDate"
-              class="cursor-pointer"
-              @click="openPicker"
-              :class="{ 'has-error': formErrors.expiresOn }"
-            />
-            <span
-              v-if="formErrors.expiresOn"
-              data-testid="error-expiration"
-              class="text-xs font-medium text-red-600"
-            >{{ formErrors.expiresOn }}</span>
-          </div>
+            <div class="flex flex-col gap-1.5 w-full sm:flex-1">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Validade</label>
+              <input v-model="newItemExpiration" data-testid="item-expiration" type="date"
+                :class="{ 'has-error': formErrors.expiresOn }" />
+              <span v-if="formErrors.expiresOn" class="text-xs font-medium text-red-500">{{ formErrors.expiresOn }}</span>
+            </div>
 
-          <div class="mt-1 flex gap-2">
-            <button
-              v-if="editingId"
-              type="button"
-              data-testid="btn-cancel-edit"
-              class="btn-secondary flex-1"
-              @click="resetForm"
-            >
-              Cancelar
-            </button>
-            <button type="submit" data-testid="btn-add-item" class="btn-primary flex-[2]">
-              {{ editingId ? 'Guardar alterações' : 'Adicionar à despensa' }}
-            </button>
+            <div class="flex justify-end gap-2 w-full sm:flex-1 sm:pt-6">
+              <!-- US-04: em modo de edição, "Guardar" + "Cancelar" -->
+              <button v-if="editingId" type="button" data-testid="btn-cancel-edit" @click="resetForm"
+                class="w-full sm:w-auto rounded-[10px] border border-gray-300 bg-white px-5 font-semibold text-gray-600 hover:bg-gray-50 h-[45px]">
+                Cancelar
+              </button>
+              <button type="submit" data-testid="btn-add-item" class="btn-primary w-full sm:w-auto">
+                {{ editingId ? 'Guardar' : 'Adicionar Item' }}
+              </button>
+            </div>
           </div>
         </form>
         <NewCategoryModal
@@ -400,112 +380,94 @@ async function handleScan(barcode) {
         />
       </section>
 
-      <div class="contents md:order-2 md:flex md:flex-col md:gap-5">
-        <div class="order-1 empty:hidden">
-          <ExpiringAlert />
-        </div>
-
-        <section class="order-3" aria-labelledby="pantry-list-title">
-          <div class="mb-3 flex items-baseline justify-between gap-3 px-1">
-            <h2 id="pantry-list-title" class="m-0 text-xl font-bold text-gray-900">Na despensa</h2>
-            <span v-if="pantryItems.length" class="tabular text-sm font-medium text-gray-500">
-              {{ pantryItems.length }} {{ pantryItems.length === 1 ? 'produto' : 'produtos' }}
-            </span>
-          </div>
-
-          <ul class="m-0 flex list-none flex-col gap-2 p-0" data-testid="pantry-list">
-            <li
-              v-if="pantryItems.length === 0"
-              data-testid="pantry-empty"
-              class="rounded-2xl border-2 border-dashed border-gray-200 bg-surface/60 px-6 py-12 text-center text-gray-500"
-            >
-              <svg class="mx-auto mb-3 h-10 w-10 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8.5 3.5h7" />
-                <path d="M7 8.2c0-.9.7-1.7 1.7-1.7h6.6c1 0 1.7.8 1.7 1.7V18a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18z" />
-              </svg>
-              A tua despensa está vazia. Adiciona o primeiro produto no formulário.
-            </li>
-            <li
-              v-for="item in pantryItems"
-              :key="item.id"
-              data-testid="pantry-item"
-              :data-name="item.name"
-              :data-expiring="isExpiringSoon(item, pantry.now)"
-              :data-freshness="freshness(item)"
-              :class="[
-                'relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pl-5 pr-2 shadow-[0_1px_2px_rgb(23_32_27/0.04)]',
-                freshness(item) === 'expired'
-                  ? 'border-red-200 bg-red-50/70'
-                  : freshness(item) === 'soon'
-                    ? 'border-amber-200 bg-amber-50/70'
-                    : 'border-gray-200 bg-surface',
-              ]"
-            >
-              <span
-                aria-hidden="true"
+      <!-- ZONA 2: LISTA DA DESPENSA -->
+      <section class="card">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">
+          📋 A Minha Despensa
+        </h2>
+        <ul class="flex flex-col gap-3 m-0 p-0 list-none" data-testid="pantry-list">
+          <li v-if="pantryItems.length === 0"
+            data-testid="pantry-empty"
+            class="text-center text-gray-500 py-12 px-4 bg-slate-50 rounded-xl border-2 border-dashed border-gray-200">
+            <div class="text-4xl mb-2 opacity-50">🍽️</div>
+            A tua despensa está vazia. Adiciona produtos acima.
+          </li>
+          <li v-for="item in pantryItems" :key="item.id"
+            data-testid="pantry-item"
+            :data-name="item.name"
+            :data-expiring="isExpiringSoon(item, pantry.now)"
+            :class="[
+              'flex justify-between items-center p-4 rounded-xl border hover:translate-x-1 transition-transform',
+              isExpiringSoon(item, pantry.now)
+                ? 'bg-amber-50 border-amber-300 border-l-4 border-l-amber-500'
+                : 'bg-slate-50 border-gray-200 hover:border-slate-300',
+            ]">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+              <strong data-testid="pantry-item-name" class="text-lg font-semibold">{{ item.name }}</strong>
+              <span data-testid="pantry-item-category" class="text-xs px-3 py-1 rounded-full bg-slate-200 text-slate-600 font-medium capitalize">
+                🏷️ {{ item.category }}
+              </span>
+              <span v-if="item.expirationDate" data-testid="pantry-item-expiry"
                 :class="[
-                  'absolute inset-y-0 left-0 w-1.5',
-                  {
-                    expired: 'bg-red-500',
-                    soon: 'bg-amber-400',
-                    fresh: 'bg-green-500',
-                    none: 'bg-gray-200',
-                  }[freshness(item)],
-                ]"
-              ></span>
+                  'text-xs px-3 py-1 rounded-full font-semibold',
+                  isExpired(item, pantry.now) ? 'bg-red-100 text-red-700'
+                    : isExpiringSoon(item, pantry.now) ? 'bg-amber-100 text-amber-800'
+                    : 'bg-slate-100 text-slate-500',
+                ]">
+                ⏳ {{ expiryLabel(item.expirationDate, pantry.now) }}
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span data-testid="pantry-item-qty" class="bg-[#42b883] text-white px-3 py-1.5 rounded-lg text-sm font-bold shadow-sm">
+                {{ item.quantity }} {{ item.unit }}
+              </span>
+              <button @click="startEdit(item)" data-testid="btn-edit-item" class="text-blue-500 hover:bg-blue-100 hover:scale-110 p-1.5 rounded-full transition-all" title="Editar item">
+                ✏️
+              </button>
+              <button @click="removeItem(item.id)" data-testid="btn-remove-item" class="text-red-500 hover:bg-red-100 hover:scale-110 p-1.5 rounded-full transition-all" title="Remover item">
+                ❌
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
 
-              <div class="min-w-0 flex-1">
-                <strong data-testid="pantry-item-name" class="block truncate text-base font-semibold text-gray-900">{{ item.name }}</strong>
-                <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span data-testid="pantry-item-category" class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-                    {{ item.category }}
-                  </span>
-                  <span
-                    v-if="item.expirationDate"
-                    data-testid="pantry-item-expiry"
-                    :class="[
-                      'rounded-md px-2 py-0.5 text-xs font-semibold',
-                      isExpired(item, pantry.now) ? 'bg-red-100 text-red-700'
-                        : isExpiringSoon(item, pantry.now) ? 'bg-amber-100 text-amber-800'
-                        : 'text-gray-500',
-                    ]"
-                  >
-                    {{ expiryLabel(item.expirationDate, pantry.now) }}
-                  </span>
-                </div>
-              </div>
+      <!-- ZONA 3: TESTES DA API -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section class="card">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">
+            🔍 Testar Produto (API)
+          </h2>
+          <div class="flex gap-2">
+            <input v-model="productId" type="text" placeholder="Ex: 3017620422003" class="w-full flex-1" />
+            <button
+              class="bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+              @click="testProduct" :disabled="isLoading">Procurar</button>
+          </div>
+        </section>
 
-              <span
-                data-testid="pantry-item-qty"
-                class="tabular shrink-0 whitespace-nowrap rounded-lg bg-green-50 px-2.5 py-1 text-sm font-bold text-green-800 ring-1 ring-green-200"
-              >{{ item.quantity }} {{ item.unit }}</span>
-
-              <div class="flex shrink-0 items-center">
-                <button
-                  type="button"
-                  @click="startEdit(item)"
-                  data-testid="btn-edit-item"
-                  class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
-                  title="Editar item"
-                  :aria-label="`Editar ${item.name}`"
-                >
-                  <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
-                </button>
-                <button
-                  type="button"
-                  @click="removeItem(item.id)"
-                  data-testid="btn-remove-item"
-                  class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-red-100 hover:text-red-700"
-                  title="Remover item"
-                  :aria-label="`Remover ${item.name}`"
-                >
-                  <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14" /><path d="M10 11v6M14 11v6" /><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7" /><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2" /></svg>
-                </button>
-              </div>
-            </li>
-          </ul>
+        <section class="card">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">🍳 Testar Receitas (API)</h2>
+          <button
+            class="w-full bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            @click="testRecipes" :disabled="isLoading">
+            Procurar Receitas (Ovos, Tomate, Queijo)
+          </button>
         </section>
       </div>
+
+      <!-- ZONA 4: CONSOLA DE RESULTADOS DA API -->
+      <section
+        class="bg-gray-900 rounded-xl overflow-hidden shadow-lg mt-2"
+        v-if="isLoading || result"
+      >
+        <div class="bg-gray-800 p-4 border-b border-gray-700">
+          <h2 class="text-white text-lg font-bold m-0">💻 Consola da API</h2>
+        </div>
+        <div v-if="isLoading" class="p-8 text-center text-[#42b883] font-bold">A carregar os dados...</div>
+        <pre v-else
+          class="m-0 p-6 text-green-400 font-mono text-sm whitespace-pre-wrap break-words max-h-[500px] overflow-y-auto">{{ result }}</pre>
+      </section>
     </main>
   </div>
 </template>

@@ -80,7 +80,7 @@ public class CookingTimersSteps {
             pedido.onerror = function () { window.__receitaComTempos = 'erro' }
         ''', [JsonOutput.toJson(receita)])
 
-        for (int tentativa = 0; tentativa < 40; tentativa++) {
+        for (int tentativa = 0; tentativa < 10; tentativa++) {
             Object estado = WebUI.executeJavaScript('return window.__receitaComTempos', null)
             if (estado == true) {
                 return
@@ -88,7 +88,7 @@ public class CookingTimersSteps {
             if ('erro'.equals(estado)) {
                 KeywordUtil.markFailedAndStop('Could not seed the recipe "Ovo cozido" into IndexedDB.')
             }
-            Thread.sleep(250)
+            WebUI.delay(1)
         }
         KeywordUtil.markFailedAndStop('Timed out while seeding the recipe "Ovo cozido".')
     }
@@ -105,7 +105,7 @@ public class CookingTimersSteps {
     @When("^I start the step timer\$")
     public void iniciar() {
         WebUI.waitForElementClickable(Suporte.porTestId('step-timer-start'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('step-timer-start'))
+        WebUI.click(Suporte.porTestId('step-timer-start'))
         // Um temporizador curto pode terminar logo: aceita "running" ou "done"
         String estado = WebUI.getAttribute(temporizador(), 'data-status')
         if (!(estado in ['running', 'done'])) {
@@ -116,20 +116,20 @@ public class CookingTimersSteps {
     @When("^I pause the step timer\$")
     public void pausar() {
         WebUI.waitForElementClickable(Suporte.porTestId('step-timer-pause'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('step-timer-pause'))
+        WebUI.click(Suporte.porTestId('step-timer-pause'))
         esperarEstado('paused')
     }
 
     @When("^I reset the step timer\$")
     public void repor() {
         WebUI.waitForElementClickable(Suporte.porTestId('step-timer-reset'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('step-timer-reset'))
+        WebUI.click(Suporte.porTestId('step-timer-reset'))
         esperarEstado('idle')
     }
 
     @When("^I dismiss the timer alert\$")
     public void fecharAlerta() {
-        Suporte.clicar(Suporte.porTestId('timer-alert-ok'))
+        WebUI.click(Suporte.porTestId('timer-alert-ok'))
     }
 
     @When("^I pause the timer of step (\\d+) from the timers bar\$")
@@ -137,7 +137,7 @@ public class CookingTimersSteps {
         TestObject botao = Suporte.porCss("[data-testid='running-timer'][data-step='" + passo +
                 "'] [data-testid='running-timer-toggle']")
         WebUI.waitForElementClickable(botao, Suporte.ESPERA)
-        Suporte.clicar(botao)
+        WebUI.click(botao)
     }
 
     // ----------------------------------------------------------------- Then
@@ -145,14 +145,14 @@ public class CookingTimersSteps {
     @Then("^the step timer shows \"([^\"]*)\"\$")
     public void mostraTempo(String tempo) {
         String texto = ''
-        for (int tentativa = 0; tentativa < Suporte.ESPERA * 4; tentativa++) {
-            texto = Suporte.texto(Suporte.porTestId('step-timer-clock'))
+        for (int tentativa = 0; tentativa < Suporte.ESPERA; tentativa++) {
+            texto = WebUI.getText(Suporte.porTestId('step-timer-clock'))
             if (texto == tempo) {
                 return
             }
-            Thread.sleep(250)
+            WebUI.delay(1)
         }
-        Suporte.falhar("The step timer shows '" + texto + "' and should show '" + tempo + "'.")
+        KeywordUtil.markFailed("The step timer shows '" + texto + "' and should show '" + tempo + "'.")
     }
 
     @Then("^the step timer is (stopped|running|paused|done)\$")
@@ -166,7 +166,7 @@ public class CookingTimersSteps {
         WebUI.delay(3)
         int depois = segundosQueFaltam()
         if (depois >= antes) {
-            Suporte.falhar('The timer did not count down (' + antes + ' s -> ' + depois + ' s).')
+            KeywordUtil.markFailed('The timer did not count down (' + antes + ' s -> ' + depois + ' s).')
         }
     }
 
@@ -176,16 +176,16 @@ public class CookingTimersSteps {
         WebUI.delay(3)
         int depois = segundosQueFaltam()
         if (depois != antes) {
-            Suporte.falhar('The paused timer changed (' + antes + ' s -> ' + depois + ' s).')
+            KeywordUtil.markFailed('The paused timer changed (' + antes + ' s -> ' + depois + ' s).')
         }
     }
 
     @Then("^I see the timer alert \"([^\"]*)\"\$")
     public void vejoAlerta(String mensagem) {
         WebUI.waitForElementPresent(Suporte.porTestId('timer-alert'), Suporte.ESPERA)
-        String texto = Suporte.texto(Suporte.porTestId('timer-alert-text'))
+        String texto = WebUI.getText(Suporte.porTestId('timer-alert-text'))
         if (!texto.contains(mensagem)) {
-            Suporte.falhar("The timer alert says '" + texto + "' and should say '" + mensagem + "'.")
+            KeywordUtil.markFailed("The timer alert says '" + texto + "' and should say '" + mensagem + "'.")
         }
     }
 

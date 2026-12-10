@@ -68,21 +68,21 @@ public class CookingCarouselSteps {
     @When("^I start cooking\$")
     public void comecarACozinhar() {
         WebUI.waitForElementClickable(Suporte.porTestId('start-cooking'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('start-cooking'))
+        WebUI.click(Suporte.porTestId('start-cooking'))
         WebUI.waitForElementPresent(carrossel(), Suporte.ESPERA)
     }
 
     @When("^I go to the next cooking step\$")
     public void passoSeguinte() {
         int passo = passoAtual()
-        Suporte.clicar(Suporte.porTestId('cooking-next'))
+        WebUI.click(Suporte.porTestId('cooking-next'))
         esperarPasso(passo + 1)
     }
 
     @When("^I go back to the previous cooking step\$")
     public void passoAnterior() {
         int passo = passoAtual()
-        Suporte.clicar(Suporte.porTestId('cooking-previous'))
+        WebUI.click(Suporte.porTestId('cooking-previous'))
         esperarPasso(passo - 1)
     }
 
@@ -102,7 +102,7 @@ public class CookingCarouselSteps {
 
     @When("^I leave the cooking carousel\$")
     public void sairDoCarrossel() {
-        Suporte.clicar(Suporte.porTestId('cooking-close'))
+        WebUI.click(Suporte.porTestId('cooking-close'))
     }
 
     // ----------------------------------------------------------------- Then
@@ -124,7 +124,7 @@ public class CookingCarouselSteps {
         List<String> lista = esperados.split(',').collect { it.trim() }.findAll { it }
         List<String> noEcra = ingredientesDoPasso()
         if (noEcra != lista) {
-            Suporte.falhar('The cooking step shows ' + noEcra + ' but it should show ' + lista + '.')
+            KeywordUtil.markFailed('The cooking step shows ' + noEcra + ' but it should show ' + lista + '.')
         }
     }
 
@@ -136,9 +136,9 @@ public class CookingCarouselSteps {
     @Then("^the cooking step timer shows \"([^\"]*)\"\$")
     public void temporizadorMostra(String tempo) {
         WebUI.waitForElementPresent(Suporte.porTestId('cooking-step-timer'), Suporte.ESPERA)
-        String texto = Suporte.texto(Suporte.porTestId('cooking-step-timer'))
+        String texto = WebUI.getText(Suporte.porTestId('cooking-step-timer'))
         if (!texto.contains(tempo)) {
-            Suporte.falhar("The timer shows '" + texto + "' and should show '" + tempo + "'.")
+            KeywordUtil.markFailed("The timer shows '" + texto + "' and should show '" + tempo + "'.")
         }
     }
 
@@ -146,7 +146,7 @@ public class CookingCarouselSteps {
     public void naoPossoRecuar() {
         String desativado = WebUI.getAttribute(Suporte.porTestId('cooking-previous'), 'disabled')
         if (desativado == null) {
-            Suporte.falhar('The "Anterior" button should be disabled on the first step.')
+            KeywordUtil.markFailed('The "Anterior" button should be disabled on the first step.')
         }
     }
 
@@ -154,9 +154,9 @@ public class CookingCarouselSteps {
     public void ultimoPassoOfereceConcluir() {
         TestObject concluir = Suporte.porCss("[data-testid='" + CARROSSEL + "'] [data-testid='finish-recipe']")
         WebUI.verifyElementVisible(concluir)
-        String texto = Suporte.texto(concluir)
+        String texto = WebUI.getText(concluir)
         if (!texto.contains('Concluir')) {
-            Suporte.falhar("The last step button says '" + texto + "' and should say 'Concluir'.")
+            KeywordUtil.markFailed("The last step button says '" + texto + "' and should say 'Concluir'.")
         }
         WebUI.verifyElementNotPresent(Suporte.porTestId('cooking-next'), 1)
     }

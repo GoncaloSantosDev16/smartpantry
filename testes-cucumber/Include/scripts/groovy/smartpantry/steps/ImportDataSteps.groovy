@@ -75,10 +75,10 @@ public class ImportDataSteps {
         TestObject cartao = porXpath("//*[@data-testid='profile-card' and @data-profile-name='" + nomePerfil + "']")
         if (!WebUI.waitForElementPresent(cartao, 2, FailureHandling.OPTIONAL)) {
             WebUI.waitForElementClickable(Suporte.porTestId('new-profile-btn'), Suporte.ESPERA)
-            Suporte.clicar(Suporte.porTestId('new-profile-btn'))
+            WebUI.click(Suporte.porTestId('new-profile-btn'))
             WebUI.waitForElementPresent(Suporte.porTestId('profile-name'), Suporte.ESPERA)
             Suporte.escreverCampo('profile-name', nomePerfil)
-            Suporte.clicar(Suporte.porTestId('save-profile-btn'))
+            WebUI.click(Suporte.porTestId('save-profile-btn'))
             WebUI.waitForElementPresent(cartao, Suporte.ESPERA)
         }
 		// Volta à página inicial: o passo "Settings view" (ExportDataSteps) entra pelo menu de perfis
@@ -118,15 +118,15 @@ public class ImportDataSteps {
 	@When('^the user chooses the overwrite import mode and confirms$')
 	public void escolherOverwriteEConfirmar() {
 		WebUI.waitForElementVisible(Suporte.porTestId('import-options-panel'), Suporte.ESPERA)
-		Suporte.clicar(Suporte.porTestId('import-mode-overwrite'))
-		Suporte.clicar(Suporte.porTestId('confirm-import-btn'))
+		WebUI.click(Suporte.porTestId('import-mode-overwrite'))
+		WebUI.click(Suporte.porTestId('confirm-import-btn'))
 	}
 
 	@When('^the user chooses the merge import mode and confirms$')
 	public void escolherMergeEConfirmar() {
 		WebUI.waitForElementVisible(Suporte.porTestId('import-options-panel'), Suporte.ESPERA)
-		Suporte.clicar(Suporte.porTestId('import-mode-merge'))
-		Suporte.clicar(Suporte.porTestId('confirm-import-btn'))
+		WebUI.click(Suporte.porTestId('import-mode-merge'))
+		WebUI.click(Suporte.porTestId('confirm-import-btn'))
 	}
 
 	// ------------------------------------------------------------------ Then
@@ -134,9 +134,9 @@ public class ImportDataSteps {
 	@Then('^the application displays an import validation error message$')
 	public void verificarErroValidacao() {
 		WebUI.waitForElementVisible(Suporte.porTestId('import-error'), Suporte.ESPERA)
-		String texto = Suporte.texto(Suporte.porTestId('import-error'))
+		String texto = WebUI.getText(Suporte.porTestId('import-error'))
 		if (!texto.contains('Esquema inválido')) {
-			Suporte.falhar('Esperado erro de esquema inválido, mas obteve: ' + texto)
+			KeywordUtil.markFailed('Esperado erro de esquema inválido, mas obteve: ' + texto)
 		}
 		WebUI.verifyElementNotPresent(Suporte.porTestId('import-options-panel'), 2)
 	}
@@ -144,9 +144,9 @@ public class ImportDataSteps {
 	@Then('^the application confirms that the data was imported successfully$')
 	public void verificarConfirmacaoImportacao() {
 		WebUI.waitForElementVisible(Suporte.porTestId('import-status'), Suporte.ESPERA)
-		String texto = Suporte.texto(Suporte.porTestId('import-status'))
+		String texto = WebUI.getText(Suporte.porTestId('import-status'))
 		if (!texto.contains('sucesso')) {
-			Suporte.falhar('Esperada confirmação de sucesso, mas obteve: ' + texto)
+			KeywordUtil.markFailed('Esperada confirmação de sucesso, mas obteve: ' + texto)
 		}
 	}
 
@@ -166,10 +166,10 @@ public class ImportDataSteps {
 			porXpath("//*[@data-testid='profile-card' and @data-profile-name='" + segundo + "']"), Suporte.ESPERA)
 
 		if (primeiroLista.size() != 1) {
-			Suporte.falhar('Esperado exatamente 1 perfil "' + primeiro + '", mas encontrou: ' + primeiroLista.size())
+			KeywordUtil.markFailed('Esperado exatamente 1 perfil "' + primeiro + '", mas encontrou: ' + primeiroLista.size())
 		}
 		if (segundoLista.size() != 1) {
-			Suporte.falhar('Esperado exatamente 1 perfil "' + segundo + '", mas encontrou: ' + segundoLista.size())
+			KeywordUtil.markFailed('Esperado exatamente 1 perfil "' + segundo + '", mas encontrou: ' + segundoLista.size())
 		}
 	}
 }

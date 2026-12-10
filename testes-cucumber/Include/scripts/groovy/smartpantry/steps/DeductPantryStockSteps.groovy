@@ -18,7 +18,7 @@ public class DeductPantryStockSteps {
     @When("^I skip updating the pantry\$")
     public void saltar() {
         WebUI.waitForElementClickable(Suporte.porTestId('meal-summary-skip'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('meal-summary-skip'))
+        WebUI.click(Suporte.porTestId('meal-summary-skip'))
         WebUI.waitForElementPresent(Suporte.porTestId('meal-summary-skipped'), Suporte.ESPERA)
     }
 

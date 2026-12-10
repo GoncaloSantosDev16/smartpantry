@@ -32,9 +32,9 @@ public class PantryManagementSteps {
     }
 
     private static void verifyCreateMode() {
-        String title = Suporte.texto(Suporte.porTestId('form-title'))
+        String title = WebUI.getText(Suporte.porTestId('form-title'))
         if (!title.contains('Novo Ingrediente')) {
-            Suporte.falhar("O formulário devia estar em modo de criação, mas o título é '" + title + "'.")
+            KeywordUtil.markFailed("O formulário devia estar em modo de criação, mas o título é '" + title + "'.")
         }
         WebUI.verifyElementNotPresent(Suporte.porTestId('btn-cancel-edit'), 3)
     }
@@ -45,7 +45,7 @@ public class PantryManagementSteps {
     public void pantryHasProduct(String name) {
         waitForForm()
         Suporte.escreverCampo('input-name', name)
-        Suporte.clicar(Suporte.porTestId('btn-add-item'))
+        WebUI.click(Suporte.porTestId('btn-add-item'))
         WebUI.waitForElementPresent(nameInList(name), Suporte.ESPERA)
     }
 
@@ -70,41 +70,40 @@ public class PantryManagementSteps {
 
     @When("^I submit the product form\$")
     public void submitForm() {
-        Suporte.clicar(Suporte.porTestId('btn-add-item'))
+        WebUI.click(Suporte.porTestId('btn-add-item'))
     }
 
     @When("^I submit the product form without a name\$")
     public void submitWithoutName() {
         waitForForm()
         Suporte.escreverCampo('input-name', '')
-        Suporte.clicar(Suporte.porTestId('btn-add-item'))
+        WebUI.click(Suporte.porTestId('btn-add-item'))
     }
 
     @When("^I edit the product \"([^\"]*)\"\$")
     public void editProduct(String name) {
-        Suporte.clicar(itemAction(name, 'btn-edit-item'))
+        WebUI.click(itemAction(name, 'btn-edit-item'))
         WebUI.waitForElementPresent(Suporte.porTestId('btn-cancel-edit'), Suporte.ESPERA)
     }
 
     @When("^I cancel the edit\$")
     public void cancelEdit() {
-        Suporte.clicar(Suporte.porTestId('btn-cancel-edit'))
+        WebUI.click(Suporte.porTestId('btn-cancel-edit'))
     }
 
     // ----------------------------------------------------------------- Then
 
     @Then("^the pantry lists the product \"([^\"]*)\"\$")
     public void pantryListsProduct(String name) {
-        // "Presente" e não "visível": com a lista de compras aberta, a gaveta tapa a despensa.
-        Suporte.esperarPresente(nameInList(name))
+        WebUI.waitForElementVisible(nameInList(name), Suporte.ESPERA)
     }
 
     @Then("^the pantry lists the product \"([^\"]*)\" with quantity \"([^\"]*)\"\$")
     public void pantryListsProductWithQuantity(String name, String quantity) {
-        Suporte.esperarPresente(nameInList(name))
-        String shown = Suporte.texto(itemAction(name, 'pantry-item-qty')).trim()
+        WebUI.waitForElementVisible(nameInList(name), Suporte.ESPERA)
+        String shown = WebUI.getText(itemAction(name, 'pantry-item-qty')).trim()
         if (!shown.startsWith(quantity + ' ')) {
-            Suporte.falhar("Esperava a quantidade " + quantity + " em '" + name + "' e vi '" + shown + "'.")
+            KeywordUtil.markFailed("Esperava a quantidade " + quantity + " em '" + name + "' e vi '" + shown + "'.")
         }
     }
 
@@ -117,8 +116,8 @@ public class PantryManagementSteps {
     public void nameRequiredError() {
         TestObject error = Suporte.porTestId('error-name')
         WebUI.waitForElementVisible(error, Suporte.ESPERA)
-        if (!Suporte.texto(error).contains('obrigatório')) {
-            Suporte.falhar('A mensagem de erro não indica que o nome é obrigatório.')
+        if (!WebUI.getText(error).contains('obrigatório')) {
+            KeywordUtil.markFailed('A mensagem de erro não indica que o nome é obrigatório.')
         }
     }
 

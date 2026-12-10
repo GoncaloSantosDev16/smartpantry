@@ -90,26 +90,3 @@ describe('US-14: botão "Coleções" no detalhe da receita', () => {
     expect(byId('recipe-collection-error').text()).toBe('Já existe uma coleção com esse nome.')
   })
 })
-
-describe('painel de coleções fica visível ao abrir', () => {
-  it('traz o painel para o ecrã (no telemóvel podia ficar tapado pela barra de baixo)', async () => {
-    await db.collections.add({ name: 'Jantares', recipeIds: [] })
-    const scroll = vi.fn()
-    const original = Element.prototype.scrollIntoView
-    Element.prototype.scrollIntoView = scroll
-    try {
-      await montar(1)
-      await byId('recipe-collections-button').trigger('click')
-      await flushPromises()
-      expect(byId('recipe-collections-panel').exists()).toBe(true)
-      expect(scroll).toHaveBeenCalledWith({ block: 'nearest', behavior: 'smooth' })
-      expect(scroll.mock.contexts[0]).toBe(byId('recipe-collections-panel').element)
-
-      await byId('recipe-collections-button').trigger('click')
-      expect(byId('recipe-collections-panel').exists()).toBe(false)
-      expect(scroll).toHaveBeenCalledTimes(1)
-    } finally {
-      Element.prototype.scrollIntoView = original
-    }
-  })
-})

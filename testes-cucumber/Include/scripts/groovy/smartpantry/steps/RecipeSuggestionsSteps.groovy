@@ -64,11 +64,11 @@ public class RecipeSuggestionsSteps {
             pedido.onerror = function () { window.__despensaPronta = true }
         ''', [JsonOutput.toJson(itens)])
 
-        for (int tentativa = 0; tentativa < 40; tentativa++) {
+        for (int tentativa = 0; tentativa < 10; tentativa++) {
             if (WebUI.executeJavaScript('return window.__despensaPronta === true', null)) {
                 return
             }
-            Thread.sleep(250)
+            WebUI.delay(1)
         }
         KeywordUtil.markFailedAndStop('Não foi possível preparar a despensa no IndexedDB.')
     }
@@ -118,7 +118,7 @@ public class RecipeSuggestionsSteps {
         // Recarrega o dashboard para garantir que a despensa preparada já foi lida.
         WebUI.navigateToUrl(Suporte.BASE_URL)
         WebUI.waitForElementClickable(Suporte.porTestId('recipes-link'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('recipes-link'))
+        WebUI.click(Suporte.porTestId('recipes-link'))
         WebUI.waitForElementPresent(Suporte.porTestId('recipes-view'), Suporte.ESPERA)
 
         // Navegação dentro da SPA: o window mantém-se, por isso o mock fica ativo.
@@ -130,7 +130,7 @@ public class RecipeSuggestionsSteps {
     @When("^I search for recipes\$")
     public void pesquisar() {
         WebUI.waitForElementClickable(Suporte.porTestId('recipes-search'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('recipes-search'))
+        WebUI.click(Suporte.porTestId('recipes-search'))
         WebUI.waitForElementNotPresent(Suporte.porTestId('genai-loading'), Suporte.ESPERA)
     }
 
@@ -144,13 +144,13 @@ public class RecipeSuggestionsSteps {
         ''', null))
 
         if (pedidos.isEmpty()) {
-            Suporte.falhar('Não foi feito nenhum pedido à API de receitas.')
+            KeywordUtil.markFailed('Não foi feito nenhum pedido à API de receitas.')
             return
         }
         List<String> enviados = pedidos.split(',') as List<String>
         [a, b, c].each { nome ->
             if (!enviados.contains(nome)) {
-                Suporte.falhar("O pedido não inclui '" + nome + "' (enviado: " + pedidos + ").")
+                KeywordUtil.markFailed("O pedido não inclui '" + nome + "' (enviado: " + pedidos + ").")
             }
         }
     }
@@ -162,7 +162,7 @@ public class RecipeSuggestionsSteps {
         }
         int total = contarCartoes()
         if (total != esperado) {
-            Suporte.falhar("Esperava " + esperado + " receitas e vi " + total + ".")
+            KeywordUtil.markFailed("Esperava " + esperado + " receitas e vi " + total + ".")
         }
     }
 

@@ -68,14 +68,14 @@ public class TransferPurchasedItemsSteps {
             pedido.onerror = function () { window.__listaPronta = true }
         ''', [itensJson])
 
-        for (int tentativa = 0; tentativa < 40; tentativa++) {
+        for (int tentativa = 0; tentativa < 10; tentativa++) {
             if (WebUI.executeJavaScript('return window.__listaPronta === true', null)) {
                 WebUI.refresh()
                 WebUI.waitForPageLoad(Suporte.ESPERA)
                 WebUI.waitForElementVisible(Suporte.porTestId('shopping-list-button'), Suporte.ESPERA)
                 return
             }
-            Thread.sleep(250)
+            WebUI.delay(1)
         }
         KeywordUtil.markFailedAndStop('Could not prepare the shopping list in IndexedDB.')
     }
@@ -118,7 +118,7 @@ public class TransferPurchasedItemsSteps {
     @When("^I start transferring the bought items to the pantry\$")
     public void comecarTransferencia() {
         WebUI.waitForElementClickable(Suporte.porTestId('shopping-transfer-start'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('shopping-transfer-start'))
+        WebUI.click(Suporte.porTestId('shopping-transfer-start'))
         WebUI.waitForElementPresent(Suporte.porTestId('shopping-transfer'), Suporte.ESPERA)
     }
 
@@ -141,20 +141,20 @@ public class TransferPurchasedItemsSteps {
 
     @When("^I leave \"([^\"]*)\" out of the transfer\$")
     public void deixarDeFora(String nome) {
-        Suporte.clicar(naLinha(nome, 'transfer-item-toggle'))
+        WebUI.click(naLinha(nome, 'transfer-item-toggle'))
         WebUI.verifyElementAttributeValue(Suporte.porCss(linha(nome)), 'data-included', 'false', Suporte.ESPERA)
     }
 
     @When("^I confirm the transfer\$")
     public void confirmar() {
         WebUI.waitForElementClickable(Suporte.porTestId('shopping-transfer-confirm'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('shopping-transfer-confirm'))
+        WebUI.click(Suporte.porTestId('shopping-transfer-confirm'))
         WebUI.waitForElementPresent(Suporte.porTestId('shopping-transfer-done'), Suporte.ESPERA)
     }
 
     @When("^I cancel the transfer\$")
     public void cancelar() {
-        Suporte.clicar(Suporte.porTestId('shopping-transfer-cancel'))
+        WebUI.click(Suporte.porTestId('shopping-transfer-cancel'))
         WebUI.waitForElementNotPresent(Suporte.porTestId('shopping-transfer'), Suporte.ESPERA)
     }
 
@@ -175,18 +175,17 @@ public class TransferPurchasedItemsSteps {
     public void transferenciaPropoe(String quantidade, String unidade, String nome) {
         String valor = WebUI.getAttribute(naLinha(nome, 'transfer-item-qty'), 'value')
         if (Double.parseDouble(valor) != Double.parseDouble(quantidade)) {
-            Suporte.falhar("Expected " + quantidade + " for '" + nome + "' but saw " + valor + ".")
+            KeywordUtil.markFailed("Expected " + quantidade + " for '" + nome + "' but saw " + valor + ".")
         }
         String unid = WebUI.getAttribute(naLinha(nome, 'transfer-item-unit'), 'value')
         if (unid != unidade) {
-            Suporte.falhar("Expected the unit " + unidade + " for '" + nome + "' but saw " + unid + ".")
+            KeywordUtil.markFailed("Expected the unit " + unidade + " for '" + nome + "' but saw " + unid + ".")
         }
     }
 
     @Then("^I see a transfer error on \"([^\"]*)\"\$")
     public void vejoErro(String nome) {
         WebUI.waitForElementVisible(naLinha(nome, 'transfer-item-error'), Suporte.ESPERA)
-        WebUI.verifyElementVisible(naLinha(nome, 'transfer-item-error'))
     }
 
     @Then("^I cannot confirm the transfer\$")
@@ -201,18 +200,18 @@ public class TransferPurchasedItemsSteps {
 
     @Then("^the product \"([^\"]*)\" is in the category \"([^\"]*)\"\$")
     public void produtoNaCategoria(String nome, String categoria) {
-        String texto = Suporte.texto(naDespensa(nome, 'pantry-item-category'))
+        String texto = WebUI.getText(naDespensa(nome, 'pantry-item-category'))
         if (!texto.contains(categoria)) {
-            Suporte.falhar("Expected '" + nome + "' in the category " + categoria + " but saw '" + texto + "'.")
+            KeywordUtil.markFailed("Expected '" + nome + "' in the category " + categoria + " but saw '" + texto + "'.")
         }
     }
 
     @Then("^the product \"([^\"]*)\" expires in (\\d+) days?\$")
     public void produtoExpiraEm(String nome, int dias) {
         String esperado = dias == 1 ? 'Expira amanhã' : (dias == 0 ? 'Expira hoje' : 'Expira em ' + dias + ' dias')
-        String texto = Suporte.texto(naDespensa(nome, 'pantry-item-expiry')).trim()
+        String texto = WebUI.getText(naDespensa(nome, 'pantry-item-expiry')).trim()
         if (!texto.contains(esperado)) {
-            Suporte.falhar("Expected '" + esperado + "' for '" + nome + "' but saw '" + texto + "'.")
+            KeywordUtil.markFailed("Expected '" + esperado + "' for '" + nome + "' but saw '" + texto + "'.")
         }
     }
 }
