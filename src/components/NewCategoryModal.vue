@@ -1,5 +1,8 @@
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
+
+// O modal é desenhado diretamente no <body> (Teleport): assim fica sempre por cima
+// de tudo, mesmo quando o formulário que o abre está num cartão "sticky".
 
 const props = defineProps({
   open: Boolean,
@@ -11,16 +14,33 @@ const name = ref('')
 const error = ref('')
 const inputEl = ref(null)
 
+function onKey(event) {
+  if (event.key === 'Escape') close()
+}
+
 watch(
   () => props.open,
   async (isOpen) => {
-    if (!isOpen) return
+    // Enquanto está aberto: Escape fecha e a página por trás não faz scroll
+    if (!isOpen) {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      return
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
     name.value = ''
     error.value = ''
     await nextTick()
     inputEl.value?.focus()
   },
+  { immediate: true },
 )
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  document.body.style.overflow = ''
+})
 
 function close() {
   emit('update:open', false)
@@ -42,18 +62,21 @@ function save() {
 </script>
 
 <template>
+  <Teleport to="body">
   <div
     v-if="open"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-gray-950/40 p-0 sm:items-center sm:p-4"
     data-testid="modal-new-category"
     @click.self="close"
-    @keydown.esc="close"
   >
     <form
-      class="w-full max-w-sm rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-category-title"
+      class="w-full max-w-sm rounded-t-[1.5rem] bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-float)] sm:rounded-[1.5rem] sm:pb-6"
       @submit.prevent="save"
     >
-      <h3 class="mb-4 text-lg font-bold">Nova categoria</h3>
+      <h3 id="new-category-title" class="mb-4 text-xl font-bold text-gray-900">Nova categoria</h3>
       <input
         ref="inputEl"
         v-model="name"
@@ -67,7 +90,7 @@ function save() {
         v-if="error"
         role="alert"
         data-testid="error-new-category"
-        class="mt-2 text-xs font-medium text-red-500"
+        class="mt-2 text-sm font-medium text-red-600"
       >
         {{ error }}
       </p>
@@ -75,7 +98,7 @@ function save() {
         <button
           type="button"
           data-testid="btn-cancel-category"
-          class="flex-1 rounded-lg border border-gray-300 py-2"
+          class="btn-secondary flex-1"
           @click="close"
         >
           Cancelar
@@ -83,11 +106,12 @@ function save() {
         <button
           type="submit"
           data-testid="btn-save-category"
-          class="flex-1 rounded-lg bg-[#42b883] py-2 font-semibold text-white"
+          class="btn-primary flex-1"
         >
           Guardar
         </button>
       </div>
     </form>
   </div>
+  </Teleport>
 </template>

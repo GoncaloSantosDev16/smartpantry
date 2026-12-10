@@ -92,14 +92,15 @@ function goBack() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl px-4 py-6" data-testid="recipe-detail">
+  <div class="mx-auto max-w-3xl px-4 pt-5 sm:px-6 md:pt-8" data-testid="recipe-detail">
     <button
       type="button"
-      class="mb-4 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-gray-500 hover:text-gray-800"
+      class="back-link mb-5"
       data-testid="recipe-back"
       @click="goBack"
     >
-      ← Voltar
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      Voltar
     </button>
 
     <p
@@ -115,8 +116,8 @@ function goBack() {
       class="card text-center"
       data-testid="recipe-not-found"
     >
-      <p class="mt-0">Receita não encontrada.</p>
-      <RouterLink to="/" class="font-semibold text-[#33a06f]"
+      <p class="mt-0 text-gray-600">Receita não encontrada.</p>
+      <RouterLink to="/" class="font-semibold text-green-700"
         >Voltar ao início</RouterLink
       >
     </div>
@@ -130,84 +131,85 @@ function goBack() {
       @finish="finishRecipe"
     />
 
-    <article v-else class="card flex flex-col gap-6">
+    <article v-else class="card flex flex-col gap-8 sm:!p-8">
       <header class="flex flex-col gap-3">
         <div v-if="recipe.source === 'genai'" class="flex flex-wrap gap-2">
           <span
-            class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800"
+            class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 ring-1 ring-green-200"
             data-testid="recipe-source-genai"
           >
-            ✨ Gerada pelo Sous-Chef
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4L4.5 10.5 10.2 9z" /></svg>
+            Gerada pelo Sous-Chef
           </span>
         </div>
 
         <h1
-          class="m-0 text-3xl font-extrabold text-gray-800"
+          class="m-0 font-display text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-gray-900 sm:text-[2.5rem]"
           data-testid="recipe-title"
         >
           {{ recipe.title }}
         </h1>
         <p
           v-if="recipe.description"
-          class="m-0 text-gray-500"
+          class="m-0 max-w-prose text-[1.0625rem] text-gray-600"
           data-testid="recipe-description"
         >
           {{ recipe.description }}
         </p>
 
         <ul
-          class="m-0 flex list-none flex-wrap gap-2 p-0 text-sm"
+          class="m-0 flex list-none flex-wrap gap-2 p-0 text-sm font-medium text-gray-700"
           data-testid="recipe-meta"
         >
           <li
             v-if="recipe.prepTimeMinutes != null"
-            class="rounded-full bg-slate-100 px-3 py-1"
+            class="rounded-lg bg-gray-100 px-3 py-1.5"
             data-testid="recipe-prep-time"
           >
             Preparação: {{ formatDuration(recipe.prepTimeMinutes) }}
           </li>
           <li
             v-if="recipe.cookTimeMinutes != null"
-            class="rounded-full bg-slate-100 px-3 py-1"
+            class="rounded-lg bg-gray-100 px-3 py-1.5"
             data-testid="recipe-cook-time"
           >
             Cozedura: {{ formatDuration(recipe.cookTimeMinutes) }}
           </li>
           <li
             v-if="total"
-            class="rounded-full bg-slate-100 px-3 py-1"
+            class="rounded-lg bg-gray-100 px-3 py-1.5"
             data-testid="recipe-total-time"
           >
             Total: {{ total }}
           </li>
           <li
             v-if="recipe.servings"
-            class="rounded-full bg-slate-100 px-3 py-1"
+            class="rounded-lg bg-gray-100 px-3 py-1.5"
             data-testid="recipe-servings"
           >
             {{ recipe.servings }} {{ recipe.servings === 1 ? "dose" : "doses" }}
           </li>
         </ul>
 
-        <div class="flex flex-col gap-2">
-          <span
-            v-if="isSaved"
-            class="font-semibold text-[#33a06f]"
-            data-testid="saved-badge"
-            >✓ Receita guardada</span
-          >
-          <span
-            v-if="isSaved"
-            class="self-start rounded-full px-3 py-1 text-sm font-semibold"
-            :class="
-              timesCooked > 0
-                ? 'bg-amber-100 text-amber-700'
-                : 'bg-slate-100 text-gray-500'
-            "
-            data-testid="recipe-times-cooked"
-            :data-count="timesCooked"
-            >🍳 {{ formatTimesCooked(timesCooked) }}</span
-          >
+        <div class="flex flex-col gap-3 border-t border-gray-100 pt-4">
+          <div v-if="isSaved" class="flex flex-wrap items-center gap-2">
+            <span
+              class="inline-flex h-8 items-center gap-1.5 rounded-full bg-green-600 px-3 text-sm font-semibold text-white"
+              data-testid="saved-badge"
+              >✓ Receita guardada</span
+            >
+            <span
+              class="inline-flex h-8 items-center rounded-full px-3 text-sm font-semibold"
+              :class="
+                timesCooked > 0
+                  ? 'bg-amber-100 text-amber-900'
+                  : 'bg-gray-100 text-gray-500'
+              "
+              data-testid="recipe-times-cooked"
+              :data-count="timesCooked"
+              >🍳 {{ formatTimesCooked(timesCooked) }}</span
+            >
+          </div>
           <RecipeCollectionsButton v-if="isSaved" :recipe-id="recipe.id" />
           <button
             v-else
@@ -221,7 +223,7 @@ function goBack() {
           </button>
           <p
             v-if="saveError"
-            class="m-0 text-sm font-medium text-red-500"
+            class="m-0 text-sm font-medium text-red-600"
             role="alert"
             data-testid="save-error"
           >
@@ -231,37 +233,38 @@ function goBack() {
       </header>
 
       <section>
-        <h2 class="mt-0 text-xl font-bold text-gray-800">Ingredientes</h2>
-        <ul class="m-0 flex list-none flex-col gap-2 p-0">
+        <h2 class="mb-3 mt-0 text-xl font-bold text-gray-900">Ingredientes</h2>
+        <ul class="m-0 grid list-none grid-cols-1 gap-x-6 p-0 sm:grid-cols-2">
           <li
             v-for="(ingredient, index) in recipe.ingredients"
             :key="index"
-            class="flex gap-2 rounded-lg bg-slate-50 px-3 py-2"
+            class="flex items-baseline gap-2 border-b border-dashed border-gray-200 py-2.5"
             data-testid="recipe-ingredient"
           >
             <span
               v-if="formatQuantity(ingredient)"
-              class="font-semibold text-[#33a06f]"
+              class="tabular min-w-[4.5rem] font-semibold text-green-700"
               data-testid="recipe-ingredient-qty"
             >
               {{ formatQuantity(ingredient) }}
             </span>
-            <span data-testid="recipe-ingredient-name">{{ ingredient.name }}</span>
+            <span class="text-gray-800" data-testid="recipe-ingredient-name">{{ ingredient.name }}</span>
           </li>
         </ul>
       </section>
 
       <section>
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="m-0 text-xl font-bold text-gray-800">Passos</h2>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="m-0 text-xl font-bold text-gray-900">Passos</h2>
           <button
             v-if="recipe.steps.length > 0"
             type="button"
-            class="btn-primary"
+            class="btn-primary h-11 text-[0.9375rem]"
             data-testid="start-cooking"
             @click="cooking = true"
           >
-            👨‍🍳 Começar a cozinhar
+            <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.7L9.5 4.6A1 1 0 0 0 8 5.5z" /></svg>
+            Começar a cozinhar
           </button>
         </div>
         <p
@@ -271,24 +274,22 @@ function goBack() {
         >
           Esta receita não tem passos.
         </p>
-        <ol v-else class="m-0 flex list-none flex-col gap-3 p-0">
+        <ol v-else class="m-0 flex list-none flex-col gap-2 p-0">
           <li
             v-for="(step, index) in recipe.steps"
             :key="index"
-            class="flex items-start gap-3 rounded-lg bg-slate-50 px-3 py-2.5"
+            class="flex flex-col gap-1.5 rounded-2xl bg-gray-50 px-4 py-3.5 sm:flex-row sm:items-baseline sm:gap-4"
             data-testid="recipe-step"
           >
             <span
-              class="mt-0.5 inline-flex shrink-0 items-center rounded-md bg-slate-800 px-2 py-0.5 text-xs font-bold text-white"
+              class="shrink-0 font-display text-sm font-bold text-green-700 sm:w-16"
               data-testid="recipe-step-number"
-            >
-              Passo {{ index + 1 }}
-            </span>
-            <div class="flex-1">
+            >Passo {{ index + 1 }}</span>
+            <div class="flex-1 leading-relaxed text-gray-800">
               <span data-testid="recipe-step-text">{{ step.text }}</span>
               <span
                 v-if="step.timerSeconds"
-                class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700"
+                class="ml-2 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-amber-100 px-2 py-0.5 align-[1px] text-xs font-semibold text-amber-900"
                 data-testid="recipe-step-timer"
               >
                 ⏱ {{ formatTimer(step.timerSeconds) }}
@@ -298,14 +299,15 @@ function goBack() {
         </ol>
       </section>
 
-      <footer class="border-t border-slate-100 pt-4">
+      <footer class="border-t border-gray-100 pt-6">
         <button
           type="button"
-          class="btn-primary w-full"
+          class="btn-secondary w-full"
           data-testid="finish-recipe"
           @click="finishRecipe"
         >
-          🍽️ Concluir receita
+          <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          Concluir receita
         </button>
       </footer>
     </article>

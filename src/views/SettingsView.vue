@@ -10,6 +10,15 @@ import {
   importBackupMerge,
 } from "@/services/dataImport";
 import { useProfilesStore } from "@/stores/profiles";
+import { useTheme } from "@/composables/useTheme";
+
+// Aparência: tema claro, escuro ou igual ao do sistema
+const { preference: themePreference, setTheme } = useTheme();
+const THEME_CHOICES = [
+  { value: "light", label: "Claro" },
+  { value: "dark", label: "Escuro" },
+  { value: "system", label: "Automático" },
+];
 
 const router = useRouter();
 const profiles = useProfilesStore();
@@ -224,81 +233,83 @@ async function handleConfirmImport() {
 
 <template>
   <main
-    class="mx-auto min-h-screen max-w-lg space-y-8 p-4 pb-12 sm:p-6"
+    class="mx-auto max-w-2xl space-y-10 px-4 pt-5 sm:px-6 md:pt-8"
     data-testid="settings-view"
   >
-    <header class="flex items-center gap-3">
+    <header>
       <button
         type="button"
-        class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        class="back-link mb-5"
         data-testid="settings-back-btn"
         @click="router.push({ name: 'home' })"
       >
-        ← Voltar
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        Voltar
       </button>
-      <h1 class="text-2xl font-bold text-gray-900">Definições</h1>
+      <h1 class="page-title">Definições</h1>
+      <p class="page-subtitle">Perfis da casa e cópias de segurança dos teus dados.</p>
     </header>
 
     <section class="space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex items-end justify-between gap-4">
         <div>
-          <h2 class="text-lg font-semibold text-gray-800">
-            Perfis Familiares
+          <h2 class="text-xl font-bold text-gray-900">
+            Perfis familiares
           </h2>
-          <p class="text-xs text-gray-500">
-            Gere doses habituais, dietas, alergias e exclusões
+          <p class="mt-1 text-sm text-gray-500">
+            Doses habituais, dietas, alergias e exclusões de cada pessoa.
           </p>
         </div>
         <button
           type="button"
-          class="rounded-xl bg-[#42b883] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#38a373]"
+          class="btn-primary h-10 shrink-0 whitespace-nowrap px-4 text-sm"
           data-testid="new-profile-btn"
           @click="openCreateForm"
         >
-          + Novo Perfil
+          + Novo perfil
         </button>
       </div>
 
       <form
         v-if="formOpen"
-        class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+        class="card space-y-5 ring-2 ring-green-500/30"
         data-testid="profile-form"
         @submit.prevent="saveProfile"
       >
-        <h3 class="text-base font-bold text-gray-900">
+        <h3 class="text-lg font-bold text-gray-900">
           {{ editingId !== null ? "Editar Perfil" : "Novo Perfil" }}
         </h3>
 
         <label class="block">
-          <span class="text-sm font-medium text-gray-700">Nome do perfil</span>
+          <span class="field-label">Nome do perfil</span>
           <input
             v-model="form.name"
             type="text"
             placeholder="Ex: Ana"
             data-testid="profile-name"
-            class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm"
+            class="mt-1.5 w-full"
           />
         </label>
 
         <div>
-          <span class="text-sm font-medium text-gray-700">Doses habituais</span>
-          <div class="mt-1 flex items-center gap-4">
+          <span class="field-label">Doses habituais</span>
+          <div class="mt-1.5 flex items-center gap-4">
             <button
               type="button"
               data-testid="servings-minus"
-              class="h-10 w-10 rounded-full border border-gray-300 text-lg disabled:opacity-40"
+              class="h-10 w-10 rounded-full border border-gray-300 bg-surface text-lg font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
               :disabled="form.servings <= 1"
               @click="form.servings--"
             >
               −
             </button>
-            <span class="text-lg font-semibold" data-testid="servings-value">
+            <span class="tabular min-w-6 text-center font-display text-2xl font-bold" data-testid="servings-value">
               {{ form.servings }}
             </span>
             <button
               type="button"
               data-testid="servings-plus"
-              class="h-10 w-10 rounded-full border border-gray-300 text-lg"
+              class="h-10 w-10 rounded-full border border-gray-300 bg-surface text-lg font-semibold text-gray-700 hover:bg-gray-50"
               @click="form.servings++"
             >
               +
@@ -307,13 +318,11 @@ async function handleConfirmImport() {
         </div>
 
         <div class="space-y-2">
-          <span class="block text-sm font-medium text-gray-700"
-            >Estilo alimentar</span
-          >
+          <span class="field-label block">Estilo alimentar</span>
           <label
             v-for="d in DIETS"
             :key="d.value"
-            class="flex items-center gap-3 rounded-lg border border-gray-200 p-2.5 text-sm"
+            class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-gray-200 px-3 text-sm font-medium text-gray-800 hover:border-gray-300 has-[:checked]:border-green-500 has-[:checked]:bg-green-50"
           >
             <input
               v-model="form.diets"
@@ -335,7 +344,7 @@ async function handleConfirmImport() {
         <div class="flex gap-3 pt-2">
           <button
             type="button"
-            class="flex-1 rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            class="btn-secondary flex-1"
             data-testid="cancel-profile-btn"
             @click="cancelForm"
           >
@@ -343,7 +352,7 @@ async function handleConfirmImport() {
           </button>
           <button
             type="submit"
-            class="flex-1 rounded-xl bg-[#42b883] py-2.5 text-sm font-semibold text-white hover:bg-[#38a373] disabled:opacity-50"
+            class="btn-primary flex-1"
             :disabled="!canSave || saving"
             data-testid="save-profile-btn"
           >
@@ -356,19 +365,20 @@ async function handleConfirmImport() {
         <article
           v-for="perfil in profiles.profiles"
           :key="perfil.id"
-          class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+          class="rounded-[1.25rem] border border-gray-200 bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5"
           data-testid="profile-card"
           :data-profile-name="perfil.name"
         >
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-base font-bold text-gray-900">
+          <div class="flex items-start gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 font-display text-lg font-bold text-green-800" aria-hidden="true">{{ perfil.name.charAt(0).toUpperCase() }}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h3 class="mr-1 text-lg font-bold text-gray-900">
                   {{ perfil.name }}
                 </h3>
                 <span
                   v-if="perfil.id === profiles.activeProfile?.id"
-                  class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800"
+                  class="rounded-full bg-green-600 px-2 py-0.5 text-xs font-semibold text-white"
                 >
                   Ativo
                 </span>
@@ -379,16 +389,47 @@ async function handleConfirmImport() {
                   Predefinido
                 </span>
               </div>
-              <p class="mt-1 text-sm text-gray-600">
+              <p class="m-0 mt-0.5 text-sm text-gray-600">
                 {{ perfil.servings }}
                 {{ perfil.servings === 1 ? "dose" : "doses" }}
               </p>
+
+              <div
+                v-if="
+                  perfil.diets?.length ||
+                  perfil.allergies?.length ||
+                  perfil.excludedIngredients?.length
+                "
+                class="mt-3 flex flex-wrap gap-1.5 text-xs"
+              >
+                <span
+                  v-for="diet in perfil.diets"
+                  :key="diet"
+                  class="rounded-md bg-green-50 px-2 py-0.5 font-medium text-green-800"
+                >
+                  {{ diet }}
+                </span>
+                <span
+                  v-for="allergy in perfil.allergies"
+                  :key="allergy"
+                  class="rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-900"
+                >
+                  Alergia: {{ allergy }}
+                </span>
+                <span
+                  v-for="excl in perfil.excludedIngredients"
+                  :key="excl"
+                  class="rounded-md bg-gray-100 px-2 py-0.5 font-medium text-gray-700"
+                >
+                  Sem {{ excl }}
+                </span>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex shrink-0 items-center gap-1">
               <button
                 type="button"
-                class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                class="h-8 rounded-lg border border-gray-200 px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50"
                 data-testid="edit-profile-btn"
                 @click="openEditForm(perfil)"
               >
@@ -396,7 +437,7 @@ async function handleConfirmImport() {
               </button>
               <button
                 type="button"
-                class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                class="h-8 rounded-lg px-3 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                 :disabled="profiles.profiles.length <= 1"
                 data-testid="delete-profile-btn"
                 @click="removeProfile(perfil.id)"
@@ -405,60 +446,57 @@ async function handleConfirmImport() {
               </button>
             </div>
           </div>
-
-          <div
-            v-if="
-              perfil.diets?.length ||
-              perfil.allergies?.length ||
-              perfil.excludedIngredients?.length
-            "
-            class="mt-3 flex flex-wrap gap-1.5 text-xs"
-          >
-            <span
-              v-for="diet in perfil.diets"
-              :key="diet"
-              class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700"
-            >
-              {{ diet }}
-            </span>
-            <span
-              v-for="allergy in perfil.allergies"
-              :key="allergy"
-              class="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800"
-            >
-              Alergia: {{ allergy }}
-            </span>
-            <span
-              v-for="excl in perfil.excludedIngredients"
-              :key="excl"
-              class="rounded-full bg-gray-100 px-2.5 py-0.5 text-gray-700"
-            >
-              Sem {{ excl }}
-            </span>
-          </div>
         </article>
       </div>
     </section>
 
+    <section class="card space-y-4" data-testid="appearance-section">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Aparência</h2>
+        <p class="mt-1 text-sm text-gray-500">
+          O modo automático segue o tema do teu telemóvel ou computador.
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1" role="radiogroup" aria-label="Tema">
+        <button
+          v-for="opcao in THEME_CHOICES"
+          :key="opcao.value"
+          type="button"
+          role="radio"
+          :aria-checked="themePreference === opcao.value"
+          :data-testid="`theme-${opcao.value}`"
+          class="h-10 rounded-lg text-sm font-semibold transition-colors"
+          :class="
+            themePreference === opcao.value
+              ? 'bg-surface text-gray-900 shadow-sm'
+              : 'text-gray-500 hover:text-gray-800'
+          "
+          @click="setTheme(opcao.value)"
+        >
+          {{ opcao.label }}
+        </button>
+      </div>
+    </section>
+
     <section
-      class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+      class="card space-y-4"
       data-testid="backup-section"
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-semibold text-gray-800">
-            Dados e Cópia de Segurança
+          <h2 class="text-xl font-bold text-gray-900">
+            Dados e cópia de segurança
           </h2>
-          <p class="text-xs text-gray-500">
+          <p class="mt-1 text-sm text-gray-500">
             Exporta ou restaura uma cópia em JSON com a tua despensa, perfis e
-            preferências
+            preferências.
           </p>
         </div>
 
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="shrink-0 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+            class="btn-secondary h-10 shrink-0 px-4 text-sm disabled:opacity-50"
             :disabled="exporting"
             data-testid="export-json-btn"
             @click="handleExportJson"
@@ -468,7 +506,7 @@ async function handleConfirmImport() {
 
           <button
             type="button"
-            class="shrink-0 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-100"
+            class="btn-secondary h-10 shrink-0 px-4 text-sm"
             data-testid="import-json-btn"
             @click="triggerImportPicker"
           >
@@ -488,7 +526,7 @@ async function handleConfirmImport() {
 
       <p
         v-if="exportStatus"
-        class="rounded-lg px-3 py-2 text-xs font-medium"
+        class="rounded-xl px-3 py-2 text-sm font-medium"
         :class="
           exportError
             ? 'bg-red-50 text-red-700'
@@ -501,7 +539,7 @@ async function handleConfirmImport() {
 
       <p
         v-if="importError"
-        class="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+        class="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
         data-testid="import-error"
       >
         {{ importError }}
@@ -509,7 +547,7 @@ async function handleConfirmImport() {
 
       <p
         v-if="importSuccess"
-        class="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700"
+        class="rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800"
         data-testid="import-status"
       >
         {{ importSuccess }}
@@ -517,19 +555,19 @@ async function handleConfirmImport() {
 
       <div
         v-if="pendingBackup"
-        class="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3"
+        class="space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4"
         data-testid="import-options-panel"
       >
-        <p class="text-xs font-medium text-gray-700" data-testid="import-summary">
+        <p class="text-sm font-medium text-gray-700" data-testid="import-summary">
           Ficheiro validado: <strong>{{ pendingBackup.filename }}</strong> ({{
             pendingBackup.summary.profilesCount
           }}
           perfis, {{ pendingBackup.summary.pantryCount }} itens na despensa)
         </p>
 
-        <div class="space-y-2 text-xs">
+        <div class="space-y-2 text-sm">
           <label
-            class="flex cursor-pointer items-start gap-2 rounded-lg border border-gray-200 bg-white p-2.5"
+            class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-surface p-3 has-[:checked]:border-green-500 has-[:checked]:ring-1 has-[:checked]:ring-green-500"
           >
             <input
               v-model="importMode"
@@ -547,7 +585,7 @@ async function handleConfirmImport() {
           </label>
 
           <label
-            class="flex cursor-pointer items-start gap-2 rounded-lg border border-gray-200 bg-white p-2.5"
+            class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-surface p-3 has-[:checked]:border-green-500 has-[:checked]:ring-1 has-[:checked]:ring-green-500"
           >
             <input
               v-model="importMode"
@@ -570,7 +608,7 @@ async function handleConfirmImport() {
         <div class="flex justify-end gap-2">
           <button
             type="button"
-            class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            class="btn-secondary h-10 px-4 text-sm"
             data-testid="cancel-import-btn"
             @click="cancelImport"
           >
@@ -578,7 +616,7 @@ async function handleConfirmImport() {
           </button>
           <button
             type="button"
-            class="rounded-lg bg-[#42b883] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#38a373] disabled:opacity-50"
+            class="btn-primary h-10 px-4 text-sm"
             :disabled="importing"
             data-testid="confirm-import-btn"
             @click="handleConfirmImport"
