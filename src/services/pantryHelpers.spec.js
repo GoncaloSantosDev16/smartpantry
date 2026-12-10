@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { guessCategory, parseQuantity, validateItem } from './pantryHelpers'
 
+// Datas relativas a hoje (AAAA-MM-DD, hora local): os testes não envelhecem com o calendário.
+const diasDepois = (n) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 describe('parseQuantity', () => {
   it('lê gramas e litros', () => {
     expect(parseQuantity('400 g')).toEqual({ quantity: 400, unit: 'g' })
@@ -28,7 +35,7 @@ describe('guessCategory', () => {
 })
 
 describe('validateItem (cenários da US-03)', () => {
-  const valid = { name: 'Milk', category: 'Dairy', quantity: 2, unit: 'L', expiresOn: '2026-12-01' }
+  const valid = { name: 'Milk', category: 'Dairy', quantity: 2, unit: 'L', expiresOn: diasDepois(7) }
   it('item completo é válido', () => {
     expect(validateItem(valid)).toEqual({})
   })
@@ -44,7 +51,16 @@ describe('validateItem (cenários da US-03)', () => {
     expect(validateItem({ ...valid, quantity: -1 }).quantity).toBeDefined()
     expect(validateItem({ ...valid, quantity: 0 }).quantity).toBeDefined()
   })
-  it('validade é opcional', () => {
-    expect(validateItem({ ...valid, expiresOn: '' })).toEqual({})
+  // SCRUM-178: a validade passou a ser obrigatória e não pode ser anterior a hoje
+  it('validade é obrigatória', () => {
+    expect(validateItem({ ...valid, expiresOn: '' }).expiresOn).toMatch(/obrigatória/)
+    expect(validateItem({ ...valid, expiresOn: undefined }).expiresOn).toMatch(/obrigatória/)
+  })
+  it('validade não pode ser anterior a hoje', () => {
+    expect(validateItem({ ...valid, expiresOn: diasDepois(-1) }).expiresOn).toMatch(/anterior a hoje/)
+    expect(validateItem({ ...valid, expiresOn: diasDepois(0) })).toEqual({})
+  })
+  it('validade inválida', () => {
+    expect(validateItem({ ...valid, expiresOn: 'amanhã' }).expiresOn).toMatch(/inválida/)
   })
 })

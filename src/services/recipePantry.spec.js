@@ -14,8 +14,15 @@ describe("SCRUM-128: toPantryItem", () => {
     });
   });
 
-  it("é um item válido para a despensa", () => {
-    expect(validateItem(toPantryItem("heavy cream"))).toEqual({});
+  // SCRUM-178: a validade é obrigatória no formulário; o "+" cria o item sem validade
+  // e o utilizador acerta-a depois. Tirando a validade, o item já é válido.
+  it("é um item válido para a despensa (falta só a validade)", () => {
+    const item = toPantryItem("heavy cream");
+    expect(Object.keys(validateItem({ ...item, expiresOn: item.expirationDate }))).toEqual(["expiresOn"]);
+    const amanha = new Date();
+    amanha.setDate(amanha.getDate() + 1);
+    const data = `${amanha.getFullYear()}-${String(amanha.getMonth() + 1).padStart(2, "0")}-${String(amanha.getDate()).padStart(2, "0")}`;
+    expect(validateItem({ ...item, expiresOn: data })).toEqual({});
   });
 
   it("o nome guardado volta a corresponder ao ingrediente da receita", () => {

@@ -8,6 +8,13 @@ import {
   validateTransferLine,
 } from './shoppingTransfer'
 
+// Datas relativas a hoje (AAAA-MM-DD, hora local): os testes não envelhecem com o calendário.
+const diasDepois = (n) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 const CATEGORIES = ['Laticínios', 'Bebidas', 'Cereais', 'Snacks', 'Carne', 'Fruta', 'Vegetais', 'Outro']
 
 const items = [
@@ -54,11 +61,17 @@ describe('buildTransferLines (SCRUM-168)', () => {
 })
 
 describe('validateTransferLine', () => {
-  const ok = { id: 1, name: 'Leite', quantity: '2', unit: 'L', category: 'Laticínios', expirationDate: '', included: true }
+  const ok = { id: 1, name: 'Leite', quantity: '2', unit: 'L', category: 'Laticínios', expirationDate: diasDepois(7), included: true }
 
   it('linha válida não tem erros', () => {
     expect(validateTransferLine(ok)).toEqual({})
-    expect(validateTransferLine({ ...ok, expirationDate: '2026-12-10' })).toEqual({})
+    expect(validateTransferLine({ ...ok, expirationDate: diasDepois(0) })).toEqual({})
+  })
+
+  // SCRUM-178: a validade passou a ser obrigatória e não pode ser anterior a hoje
+  it('validade obrigatória e não anterior a hoje', () => {
+    expect(validateTransferLine({ ...ok, expirationDate: '' }).expirationDate).toMatch(/obrigatória/)
+    expect(validateTransferLine({ ...ok, expirationDate: diasDepois(-1) }).expirationDate).toMatch(/anterior a hoje/)
   })
 
   it('quantidade tem de ser > 0 e inteira em unidades', () => {
@@ -81,10 +94,10 @@ describe('validateTransferLine', () => {
 describe('planTransfer (SCRUM-169)', () => {
   it('cria os itens da despensa e indica os ids a tirar da lista', () => {
     const lines = buildTransferLines(items, { categories: CATEGORIES })
-    lines[0].expirationDate = '2026-12-10'
+    lines[0].expirationDate = diasDepois(7)
     lines[1].included = false
     expect(planTransfer(lines)).toEqual({
-      pantryItems: [{ name: 'Leite', category: 'Laticínios', quantity: 2, unit: 'L', expirationDate: '2026-12-10' }],
+      pantryItems: [{ name: 'Leite', category: 'Laticínios', quantity: 2, unit: 'L', expirationDate: diasDepois(7) }],
       shoppingIds: [1],
     })
   })
