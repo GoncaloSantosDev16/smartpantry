@@ -54,13 +54,13 @@ public class MealCompletionSteps {
         WebUI.waitForElementPresent(Suporte.porTestId('sous-chef-generate'), Suporte.ESPERA)
         WebUI.scrollToElement(Suporte.porTestId('sous-chef-generate'), 2)
         WebUI.waitForElementClickable(Suporte.porTestId('sous-chef-generate'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('sous-chef-generate'))
+        WebUI.click(Suporte.porTestId('sous-chef-generate'))
 
         if (!WebUI.waitForElementPresent(Suporte.porTestId('recipe-detail'), Suporte.ESPERA)) {
             String erro = WebUI.verifyElementPresent(Suporte.porTestId('genai-error'), 1)
-                ? Suporte.texto(Suporte.porTestId('genai-error'))
+                ? WebUI.getText(Suporte.porTestId('genai-error'))
                 : 'URL atual: ' + WebUI.getUrl()
-            Suporte.falhar("A receita gerada não abriu após clicar em gerar. Detalhe: ${erro}")
+            KeywordUtil.markFailed("A receita gerada não abriu após clicar em gerar. Detalhe: ${erro}")
         }
     }
 
@@ -70,7 +70,7 @@ public class MealCompletionSteps {
         WebUI.scrollToElement(Suporte.porTestId('save-on-finish'), 2)
         WebUI.waitForElementClickable(Suporte.porTestId('save-on-finish'), Suporte.ESPERA)
         if (WebUI.verifyElementChecked(Suporte.porTestId('save-on-finish'), 1)) {
-            Suporte.clicar(Suporte.porTestId('save-on-finish'))
+            WebUI.click(Suporte.porTestId('save-on-finish'))
         }
     }
 
@@ -79,13 +79,13 @@ public class MealCompletionSteps {
         WebUI.waitForElementPresent(Suporte.porTestId('meal-summary-confirm'), Suporte.ESPERA)
         WebUI.scrollToElement(Suporte.porTestId('meal-summary-confirm'), 2)
         WebUI.waitForElementClickable(Suporte.porTestId('meal-summary-confirm'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('meal-summary-confirm'))
+        WebUI.click(Suporte.porTestId('meal-summary-confirm'))
 
         if (!WebUI.waitForElementPresent(Suporte.porTestId('meal-summary-done'), Suporte.ESPERA)) {
             String erro = WebUI.verifyElementPresent(Suporte.porTestId('meal-summary-error'), 1)
-                ? Suporte.texto(Suporte.porTestId('meal-summary-error'))
+                ? WebUI.getText(Suporte.porTestId('meal-summary-error'))
                 : 'Sem mensagem de erro visível (URL: ' + WebUI.getUrl() + ')'
-            Suporte.falhar("O resumo da refeição não concluiu após confirmar. Detalhe: ${erro}")
+            KeywordUtil.markFailed("O resumo da refeição não concluiu após confirmar. Detalhe: ${erro}")
         }
     }
 
@@ -94,7 +94,7 @@ public class MealCompletionSteps {
         WebUI.waitForElementPresent(Suporte.porTestId('meal-summary-open-recipe'), Suporte.ESPERA)
         WebUI.scrollToElement(Suporte.porTestId('meal-summary-open-recipe'), 2)
         WebUI.waitForElementClickable(Suporte.porTestId('meal-summary-open-recipe'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('meal-summary-open-recipe'))
+        WebUI.click(Suporte.porTestId('meal-summary-open-recipe'))
         WebUI.waitForElementPresent(Suporte.porTestId('recipe-detail'), Suporte.ESPERA)
     }
 
@@ -115,9 +115,9 @@ public class MealCompletionSteps {
     @Then("^I see the meal completion confirmation that the recipe was saved\$")
     public void verificarConfirmacaoReceitaGuardada() {
         WebUI.waitForElementPresent(Suporte.porTestId('meal-summary-saved'), Suporte.ESPERA)
-        String texto = Suporte.texto(Suporte.porTestId('meal-summary-saved'))
+        String texto = WebUI.getText(Suporte.porTestId('meal-summary-saved'))
         if (!texto.contains('Receita guardada')) {
-            Suporte.falhar("Expected saved confirmation text but got: '${texto}'")
+            KeywordUtil.markFailed("Expected saved confirmation text but got: '${texto}'")
         }
     }
 
@@ -134,10 +134,10 @@ public class MealCompletionSteps {
     @Then("^I see that the recipe was cooked (\\d+) times?\$")
     public void verificarTextoContadorNoResumo(int vezes) {
         WebUI.waitForElementPresent(Suporte.porTestId('meal-summary-times'), Suporte.ESPERA)
-        String texto = Suporte.texto(Suporte.porTestId('meal-summary-times'))
+        String texto = WebUI.getText(Suporte.porTestId('meal-summary-times'))
         String esperado = vezes == 1 ? '1 vez' : "${vezes} vezes"
         if (!texto.contains(esperado)) {
-            Suporte.falhar("Expected '${esperado}' in summary times but got: '${texto}'")
+            KeywordUtil.markFailed("Expected '${esperado}' in summary times but got: '${texto}'")
         }
     }
 
@@ -146,7 +146,7 @@ public class MealCompletionSteps {
         WebUI.waitForElementPresent(Suporte.porTestId('recipe-times-cooked'), Suporte.ESPERA)
         String countAttr = WebUI.getAttribute(Suporte.porTestId('recipe-times-cooked'), 'data-count')
         if (countAttr != String.valueOf(vezes)) {
-            Suporte.falhar("Expected data-count='${vezes}' but got '${countAttr}'")
+            KeywordUtil.markFailed("Expected data-count='${vezes}' but got '${countAttr}'")
         }
     }
 }

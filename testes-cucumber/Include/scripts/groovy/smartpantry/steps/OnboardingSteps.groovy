@@ -63,14 +63,14 @@ public class OnboardingSteps {
     @When("^I set (\\d+) servings?\$")
     public void iSetServings(int target) {
         WebUI.waitForElementPresent(Suporte.porTestId('servings-value'), Suporte.ESPERA)
-        int current = Integer.parseInt(Suporte.texto(Suporte.porTestId('servings-value')).trim())
+        int current = Integer.parseInt(WebUI.getText(Suporte.porTestId('servings-value')).trim())
 
         while (current < target) {
-            Suporte.clicar(Suporte.porTestId('servings-plus'))
+            WebUI.click(Suporte.porTestId('servings-plus'))
             current++
         }
         while (current > target) {
-            Suporte.clicar(Suporte.porTestId('servings-minus'))
+            WebUI.click(Suporte.porTestId('servings-minus'))
             current--
         }
     }
@@ -79,12 +79,12 @@ public class OnboardingSteps {
     public void iSetPeopleDietAndAllergy(int people, String diet, String allergy) {
         // Step 1 — servings (the number of people was previously ignored)
         iSetServings(people)
-        Suporte.clicar(Suporte.porTestId('onboarding-next'))
+        WebUI.click(Suporte.porTestId('onboarding-next'))
 
         // Step 2 — diet
         WebUI.waitForElementClickable(Suporte.porTestId('diet-' + diet), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('diet-' + diet))
-        Suporte.clicar(Suporte.porTestId('onboarding-next'))
+        WebUI.click(Suporte.porTestId('diet-' + diet))
+        WebUI.click(Suporte.porTestId('onboarding-next'))
 
         // Step 3 — allergy
         iAddTheAllergy(allergy)
@@ -93,8 +93,8 @@ public class OnboardingSteps {
     @When("^I go to the last step\$")
     public void iGoToTheLastStep() {
         WebUI.waitForElementPresent(Suporte.porTestId('onboarding-next'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('onboarding-next'))
-        Suporte.clicar(Suporte.porTestId('onboarding-next'))
+        WebUI.click(Suporte.porTestId('onboarding-next'))
+        WebUI.click(Suporte.porTestId('onboarding-next'))
         WebUI.waitForElementPresent(Suporte.porTestId('onboarding-finish'), Suporte.ESPERA)
     }
 
@@ -102,13 +102,13 @@ public class OnboardingSteps {
     public void iAddTheAllergy(String allergy) {
         WebUI.waitForElementPresent(Suporte.porTestId('allergy-input'), Suporte.ESPERA)
         Suporte.escreverCampo('allergy-input', allergy)
-        Suporte.clicar(Suporte.porTestId('allergy-add'))
+        WebUI.click(Suporte.porTestId('allergy-add'))
     }
 
     @When("^I confirm the onboarding\$")
     public void iConfirmTheOnboarding() {
         WebUI.waitForElementClickable(Suporte.porTestId('onboarding-finish'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('onboarding-finish'))
+        WebUI.click(Suporte.porTestId('onboarding-finish'))
     }
 
     // ----------------------------------------------------------------- Then
@@ -126,7 +126,7 @@ public class OnboardingSteps {
         String url = WebUI.getUrl()
         KeywordUtil.logInfo('Current URL: ' + url)
         if (url.contains('/onboarding')) {
-            Suporte.falhar('Expected the dashboard but still on onboarding: ' + url)
+            KeywordUtil.markFailed('Expected the dashboard but still on onboarding: ' + url)
         }
     }
 
@@ -156,7 +156,7 @@ public class OnboardingSteps {
         int total = Suporte.contarEtiquetas('allergy')
         KeywordUtil.logInfo('Allergy tags found: ' + total)
         if (total != expected) {
-            Suporte.falhar(
+            KeywordUtil.markFailed(
                 'Expected ' + expected + ' allergy tag(s) but found ' + total)
         }
     }
@@ -166,7 +166,7 @@ public class OnboardingSteps {
         String text = Suporte.textoEtiquetas('allergy')
         KeywordUtil.logInfo('Allergy tags: ' + text)
         if (!text.contains(expected.toLowerCase())) {
-            Suporte.falhar(
+            KeywordUtil.markFailed(
                 'Expected to find "' + expected + '" in the allergies, but got: ' + text)
         }
     }

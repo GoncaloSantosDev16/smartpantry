@@ -30,7 +30,7 @@ public class RecipeSaveSteps {
     @When("^I save the recipe\$")
     public void iSaveTheRecipe() {
         WebUI.waitForElementClickable(Suporte.porTestId('save-recipe'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('save-recipe'))
+        WebUI.click(Suporte.porTestId('save-recipe'))
     }
 
     // Não se reutiliza "I reload the app" (ShoppingListSteps): esse passo espera pelo
@@ -52,10 +52,10 @@ public class RecipeSaveSteps {
         int passos = WebUI.findWebElements(Suporte.porTestId('recipe-step'), Suporte.ESPERA).size()
 
         if (ingredientes == 0) {
-            Suporte.falhar('The recipe has no ingredients on screen.')
+            KeywordUtil.markFailed('The recipe has no ingredients on screen.')
         }
         if (passos == 0) {
-            Suporte.falhar('The recipe has no steps on screen.')
+            KeywordUtil.markFailed('The recipe has no steps on screen.')
         }
     }
 

@@ -44,9 +44,6 @@ public class StructuredRecipeSteps {
     ]
 
     private static void definirMockIA(Map payload) {
-        // O passo "I open the Sous-Chef from the header" recarrega a página e apagava o
-        // mock posto aqui no window: fica também pendente e é aplicado depois de abrir.
-        Suporte.mockIAPendente = payload
         WebUI.executeJavaScript(
             'window.__SMARTPANTRY_GENAI_MOCK__ = JSON.parse(arguments[0])',
             [JsonOutput.toJson(payload)]
@@ -84,14 +81,14 @@ public class StructuredRecipeSteps {
     @When("^I save the generated structured recipe\$")
     public void guardarReceitaGerada() {
         WebUI.waitForElementClickable(Suporte.porTestId('save-recipe'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('save-recipe'))
+        WebUI.click(Suporte.porTestId('save-recipe'))
         WebUI.waitForElementPresent(Suporte.porTestId('saved-badge'), Suporte.ESPERA)
     }
 
     @When("^I click to finish and cook the generated recipe\$")
     public void concluirReceitaGerada() {
         WebUI.waitForElementClickable(Suporte.porTestId('finish-recipe'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('finish-recipe'))
+        WebUI.click(Suporte.porTestId('finish-recipe'))
     }
 
     // ------------------------------------------------------------------ Then
@@ -105,26 +102,26 @@ public class StructuredRecipeSteps {
 
     @Then("^I see the prep time \"([^\"]*)\", cook time \"([^\"]*)\", and total time \"([^\"]*)\"\$")
     public void verificarTempos(String prep, String cook, String total) {
-        String prepAtual = Suporte.texto(Suporte.porTestId('recipe-prep-time'))
-        String cookAtual = Suporte.texto(Suporte.porTestId('recipe-cook-time'))
-        String totalAtual = Suporte.texto(Suporte.porTestId('recipe-total-time'))
+        String prepAtual = WebUI.getText(Suporte.porTestId('recipe-prep-time'))
+        String cookAtual = WebUI.getText(Suporte.porTestId('recipe-cook-time'))
+        String totalAtual = WebUI.getText(Suporte.porTestId('recipe-total-time'))
 
         if (!prepAtual.contains(prep)) {
-            Suporte.falhar("Expected prep time '${prep}' but got '${prepAtual}'")
+            KeywordUtil.markFailed("Expected prep time '${prep}' but got '${prepAtual}'")
         }
         if (!cookAtual.contains(cook)) {
-            Suporte.falhar("Expected cook time '${cook}' but got '${cookAtual}'")
+            KeywordUtil.markFailed("Expected cook time '${cook}' but got '${cookAtual}'")
         }
         if (!totalAtual.contains(total)) {
-            Suporte.falhar("Expected total time '${total}' but got '${totalAtual}'")
+            KeywordUtil.markFailed("Expected total time '${total}' but got '${totalAtual}'")
         }
     }
 
     @Then("^I see the recipe servings \"([^\"]*)\"\$")
     public void verificarDoses(String doses) {
-        String atual = Suporte.texto(Suporte.porTestId('recipe-servings'))
+        String atual = WebUI.getText(Suporte.porTestId('recipe-servings'))
         if (!atual.contains(doses)) {
-            Suporte.falhar("Expected servings '${doses}' but got '${atual}'")
+            KeywordUtil.markFailed("Expected servings '${doses}' but got '${atual}'")
         }
     }
 
@@ -134,19 +131,19 @@ public class StructuredRecipeSteps {
         def passos = WebUI.findWebElements(Suporte.porTestId('recipe-step'), Suporte.ESPERA)
 
         if (ingredientes.size() != numIngredientes) {
-            Suporte.falhar("Expected ${numIngredientes} ingredients but found ${ingredientes.size()}")
+            KeywordUtil.markFailed("Expected ${numIngredientes} ingredients but found ${ingredientes.size()}")
         }
         if (passos.size() != numPassos) {
-            Suporte.falhar("Expected ${numPassos} steps but found ${passos.size()}")
+            KeywordUtil.markFailed("Expected ${numPassos} steps but found ${passos.size()}")
         }
     }
 
     @Then("^step (\\d+) shows a timer of \"([^\"]*)\"\$")
     public void verificarTemporizadorDoPasso(int indicePasso, String tempoEsperado) {
         WebUI.waitForElementPresent(passoPorIndice(indicePasso), Suporte.ESPERA)
-        String timerTexto = Suporte.texto(timerDoPasso(indicePasso))
+        String timerTexto = WebUI.getText(timerDoPasso(indicePasso))
         if (!timerTexto.contains(tempoEsperado)) {
-            Suporte.falhar("Expected step ${indicePasso} timer '${tempoEsperado}' but got '${timerTexto}'")
+            KeywordUtil.markFailed("Expected step ${indicePasso} timer '${tempoEsperado}' but got '${timerTexto}'")
         }
     }
 
@@ -164,10 +161,10 @@ public class StructuredRecipeSteps {
 
     @Then("^I am taken to the meal summary screen for the recipe\$")
     public void redirecionadoParaResumoRefeicao() {
-        Suporte.esperarUrlContem('/resumo')
+        WebUI.delay(1)
         String urlAtual = WebUI.getUrl()
         if (!urlAtual.contains('/resumo')) {
-            Suporte.falhar("Expected URL to contain '/resumo' but was: ${urlAtual}")
+            KeywordUtil.markFailed("Expected URL to contain '/resumo' but was: ${urlAtual}")
         }
     }
 }

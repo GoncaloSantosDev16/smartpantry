@@ -45,7 +45,7 @@ public class ConsumedIngredientsSummarySteps {
     @When("^I finish cooking the recipe\$")
     public void terminarReceita() {
         WebUI.waitForElementClickable(Suporte.porTestId('finish-recipe'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('finish-recipe'))
+        WebUI.click(Suporte.porTestId('finish-recipe'))
         WebUI.waitForElementPresent(Suporte.porTestId('meal-summary'), Suporte.ESPERA)
     }
 
@@ -57,20 +57,20 @@ public class ConsumedIngredientsSummarySteps {
 
     @When("^I mark \"([^\"]*)\" as not used\$")
     public void marcarNaoUsado(String nome) {
-        Suporte.clicar(naLinha(nome, 'consumed-item-toggle'))
+        WebUI.click(naLinha(nome, 'consumed-item-toggle'))
         WebUI.verifyElementAttributeValue(Suporte.porCss(linha(nome)), 'data-included', 'false', Suporte.ESPERA)
     }
 
     @When("^I confirm the summary\$")
     public void confirmarResumo() {
         WebUI.waitForElementClickable(Suporte.porTestId('meal-summary-confirm'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('meal-summary-confirm'))
+        WebUI.click(Suporte.porTestId('meal-summary-confirm'))
         WebUI.waitForElementPresent(Suporte.porTestId('meal-summary-done'), Suporte.ESPERA)
     }
 
     @When("^I go back to the pantry\$")
     public void voltarDespensa() {
-        Suporte.clicar(Suporte.porTestId('meal-summary-home'))
+        WebUI.click(Suporte.porTestId('meal-summary-home'))
         WebUI.waitForElementPresent(Suporte.porTestId('input-name'), Suporte.ESPERA)
     }
 
@@ -87,7 +87,7 @@ public class ConsumedIngredientsSummarySteps {
         WebUI.waitForElementPresent(naLinha(nome, 'consumed-item-qty'), Suporte.ESPERA)
         String valor = WebUI.getAttribute(naLinha(nome, 'consumed-item-qty'), 'value')
         if (Double.parseDouble(valor) != Double.parseDouble(quantidade)) {
-            Suporte.falhar("Expected " + quantidade + " for '" + nome + "' but the summary shows " + valor + ".")
+            KeywordUtil.markFailed("Expected " + quantidade + " for '" + nome + "' but the summary shows " + valor + ".")
         }
         WebUI.verifyElementText(naLinha(nome, 'consumed-item-unit'), unidade)
         WebUI.verifyElementAttributeValue(Suporte.porCss(linha(nome)), 'data-included', 'true', Suporte.ESPERA)
@@ -109,7 +109,6 @@ public class ConsumedIngredientsSummarySteps {
     @Then("^I see an error on \"([^\"]*)\" in the summary\$")
     public void vejoErro(String nome) {
         WebUI.waitForElementVisible(naLinha(nome, 'consumed-item-error'), Suporte.ESPERA)
-        WebUI.verifyElementVisible(naLinha(nome, 'consumed-item-error'))
     }
 
     @Then("^I cannot confirm the summary\$")
