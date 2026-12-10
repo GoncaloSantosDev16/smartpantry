@@ -54,3 +54,9 @@ The application will be available at `http://localhost:5173`.
 npm run build
 npm run preview
 ```
+
+### 6. Run Unit Tests
+
+```sh
+npx vitest run
+```

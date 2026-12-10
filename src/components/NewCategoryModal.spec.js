@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, DOMWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import NewCategoryModal from './NewCategoryModal.vue'
 
@@ -96,5 +96,85 @@ describe('NewCategoryModal (sobreposição e fecho)', () => {
     await nextTick()
     expect(wrapper.emitted('created')).toEqual([['Temperos']])
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
+  })
+})
+
+// Testes do Bruno (SCRUM-180), adaptados: o modal está no <body> (Teleport), por isso
+// procura-se no document em vez de dentro do wrapper.
+describe('NewCategoryModal', () => {
+  let wrapper
+  const find = (sel) => new DOMWrapper(document.querySelector(sel))
+
+  function montar(props = {}) {
+    wrapper = mount(NewCategoryModal, {
+      props: { open: true, existing: ['Laticínios', 'Frutas'], ...props },
+      attachTo: document.body,
+    })
+    return wrapper
+  }
+
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = null
+    document.body.innerHTML = ''
+    document.body.style.overflow = ''
+  })
+
+  it('não renderiza o modal quando open é false', () => {
+    montar({ open: false })
+    expect(document.querySelector('[data-testid="modal-new-category"]')).toBeNull()
+  })
+
+  it('limpa o campo e foca o input ao abrir o modal', async () => {
+    montar({ open: false })
+    await wrapper.setProps({ open: true })
+    await nextTick()
+
+    const input = find('[data-testid="input-new-category"]')
+    expect(input.exists()).toBe(true)
+    expect(input.element.value).toBe('')
+    expect(document.activeElement).toBe(input.element)
+  })
+
+  it('mostra erro e não emite created quando o nome está vazio ou só com espaços', async () => {
+    montar()
+    await find('[data-testid="input-new-category"]').setValue('   ')
+    await find('[data-testid="modal-new-category"] form').trigger('submit')
+
+    const erro = find('[data-testid="error-new-category"]')
+    expect(erro.exists()).toBe(true)
+    expect(erro.text()).toBe('Escreve o nome da categoria.')
+    expect(wrapper.emitted('created')).toBeUndefined()
+    expect(wrapper.emitted('update:open')).toBeUndefined()
+  })
+
+  it('mostra erro quando a categoria já existe (ignorando maiúsculas/minúsculas)', async () => {
+    montar({ existing: ['Laticínios', 'Frutas'] })
+    await find('[data-testid="input-new-category"]').setValue('  LATICÍNIOS  ')
+    await find('[data-testid="modal-new-category"] form').trigger('submit')
+
+    const erro = find('[data-testid="error-new-category"]')
+    expect(erro.exists()).toBe(true)
+    expect(erro.text()).toBe('Essa categoria já existe.')
+    expect(wrapper.emitted('created')).toBeUndefined()
+  })
+
+  it('emite created com o nome limpo e fecha o modal quando é válido', async () => {
+    montar()
+    await find('[data-testid="input-new-category"]').setValue('  Temperos  ')
+    await find('[data-testid="modal-new-category"] form').trigger('submit')
+
+    expect(wrapper.emitted('created')).toEqual([['Temperos']])
+    expect(wrapper.emitted('update:open')).toEqual([[false]])
+  })
+
+  it('fecha ao clicar em Cancelar, no fundo ou ao carregar em Escape', async () => {
+    montar()
+
+    await find('[data-testid="btn-cancel-category"]').trigger('click')
+    await find('[data-testid="modal-new-category"]').trigger('click')
+    await find('[data-testid="modal-new-category"]').trigger('keydown', { key: 'Escape' })
+
+    expect(wrapper.emitted('update:open')).toEqual([[false], [false], [false]])
   })
 })

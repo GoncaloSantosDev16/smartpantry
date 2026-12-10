@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import router from './index'
 
 describe('router: rotas das receitas (US-13 e US-16)', () => {
@@ -12,7 +12,10 @@ describe('router: rotas das receitas (US-13 e US-16)', () => {
   })
 
   it('um id que não é número não corresponde a nenhuma rota de receita', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     expect(router.resolve('/receitas/abc').name).toBeUndefined()
+    expect(warnSpy).toHaveBeenCalled()
+    warnSpy.mockRestore()
   })
 
   it('a rota das sugestões de receitas (US-09) continua a funcionar', () => {
