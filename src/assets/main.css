@@ -148,11 +148,11 @@
   --color-indigo-500: var(--color-blue-500);
   --color-indigo-600: var(--color-blue-600);
 
-  /* Superfícies */
+  /* Superfícies (no tema escuro estas cores trocam: ver mais abaixo) */
   --color-paper: #f2f5f1;
   --color-surface: #ffffff;
   --color-ink: #17201b;
-  /* Verde do logótipo, para o nome "Pantry" */
+  /* Verde do logótipo, para o nome "Pantry" (mais vivo no tema escuro) */
   --color-brand: #23793f;
 
   --shadow-card: 0 1px 2px rgb(23 32 27 / 0.04), 0 12px 32px -18px rgb(23 32 27 / 0.18);
@@ -428,6 +428,85 @@
   }
 }
 
+/*
+ * Tema escuro: as mesmas escalas, com os tons claros (fundos) e escuros (texto)
+ * trocados. Os tons "sólidos" (botões, etiquetas) ficam parecidos.
+ * Ativado com <html data-theme="dark"> (ver src/composables/useTheme.js).
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-paper: #0f1512;
+  --color-surface: #171e1a;
+  --color-ink: #e9eee9;
+  --color-brand: #6ad35a;
+
+  --color-gray-50: #1b231f;
+  --color-gray-100: #222b26;
+  --color-gray-200: #2d3731;
+  --color-gray-300: #3e4943;
+  --color-gray-400: #606c65;
+  --color-gray-500: #88948c;
+  --color-gray-600: #a7b2aa;
+  --color-gray-700: #c4cdc6;
+  --color-gray-800: #dce3dd;
+  --color-gray-900: #eef2ee;
+  --color-gray-950: #050806;
+
+  --color-green-50: #13251b;
+  --color-green-100: #183123;
+  --color-green-200: #204531;
+  --color-green-300: #2e6347;
+  --color-green-400: #42885f;
+  --color-green-500: #4fa274;
+  --color-green-600: #2b7d55;
+  --color-green-700: #8fd2ab;
+  --color-green-800: #addfc1;
+  --color-green-900: #cbeed9;
+
+  --color-amber-50: #2a2110;
+  --color-amber-100: #3a2c10;
+  --color-amber-200: #5a4114;
+  --color-amber-600: #e5ab4f;
+  --color-amber-700: #f0c06b;
+  --color-amber-800: #f6d189;
+  --color-amber-900: #fbe2ae;
+
+  --color-red-50: #2b1713;
+  --color-red-100: #3d1d17;
+  --color-red-200: #5c2a20;
+  --color-red-300: #8a3a2b;
+  --color-red-400: #d9644c;
+  --color-red-500: #c24a33;
+  --color-red-600: #e2705a;
+  --color-red-700: #f19b86;
+  --color-red-800: #f5b3a2;
+  --color-red-900: #f9cdc1;
+
+  --color-blue-50: #16212c;
+  --color-blue-100: #1b2a3a;
+  --color-blue-200: #263b53;
+  --color-blue-300: #3a5677;
+  --color-blue-400: #5d7fa8;
+  --color-blue-500: #7b9cc6;
+  --color-blue-600: #93b2d8;
+  --color-blue-700: #a9c3e6;
+  --color-blue-800: #c5d8f0;
+
+  --btn-primary-hover: #36a06b;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -18px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.4), 0 20px 44px -16px rgb(0 0 0 / 0.75);
+}
+
+:root[data-theme="dark"] ::selection {
+  background: var(--color-green-300);
+  color: #fff;
+}
+
+/* Imagens de produtos e fotos de receitas ficam um pouco menos brilhantes no escuro */
+:root[data-theme="dark"] img:not([aria-hidden="true"]) {
+  filter: brightness(0.92);
+}
 
 @layer utilities {
   .font-display {

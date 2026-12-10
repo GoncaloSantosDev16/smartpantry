@@ -10,6 +10,15 @@ import {
   importBackupMerge,
 } from "@/services/dataImport";
 import { useProfilesStore } from "@/stores/profiles";
+import { useTheme } from "@/composables/useTheme";
+
+// Aparência: tema claro, escuro ou igual ao do sistema
+const { preference: themePreference, setTheme } = useTheme();
+const THEME_CHOICES = [
+  { value: "light", label: "Claro" },
+  { value: "dark", label: "Escuro" },
+  { value: "system", label: "Automático" },
+];
 
 const router = useRouter();
 const profiles = useProfilesStore();
@@ -438,6 +447,34 @@ async function handleConfirmImport() {
             </div>
           </div>
         </article>
+      </div>
+    </section>
+
+    <section class="card space-y-4" data-testid="appearance-section">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Aparência</h2>
+        <p class="mt-1 text-sm text-gray-500">
+          O modo automático segue o tema do teu telemóvel ou computador.
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1" role="radiogroup" aria-label="Tema">
+        <button
+          v-for="opcao in THEME_CHOICES"
+          :key="opcao.value"
+          type="button"
+          role="radio"
+          :aria-checked="themePreference === opcao.value"
+          :data-testid="`theme-${opcao.value}`"
+          class="h-10 rounded-lg text-sm font-semibold transition-colors"
+          :class="
+            themePreference === opcao.value
+              ? 'bg-surface text-gray-900 shadow-sm'
+              : 'text-gray-500 hover:text-gray-800'
+          "
+          @click="setTheme(opcao.value)"
+        >
+          {{ opcao.label }}
+        </button>
       </div>
     </section>
 

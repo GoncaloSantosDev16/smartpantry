@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppLogo from '@/components/AppLogo.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 
 // Navegação principal, igual em todos os ecrãs (menos no onboarding).
 // No telemóvel fica fixa em baixo; a partir de 768px passa para o topo.
@@ -95,6 +96,8 @@ const links = [
           </RouterLink>
         </li>
       </ul>
+
+      <ThemeToggle class="ml-auto hidden md:flex" />
     </div>
   </nav>
 </template>

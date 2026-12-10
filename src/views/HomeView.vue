@@ -11,6 +11,7 @@ import { isExpiringSoon, isExpired, expiryLabel } from '@/services/expiration'
 import ExpiringAlert from '@/components/ExpiringAlert.vue'
 import ProfileSwitcher from '@/components/ProfileSwitcher.vue'
 import AppLogo from '@/components/AppLogo.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import NewCategoryModal from '@/components/NewCategoryModal.vue'
 import CategorySelect from '@/components/CategorySelect.vue'
 import { openPicker } from '@/services/openPicker'
@@ -204,6 +205,7 @@ async function handleScan(barcode) {
       </p>
 
       <div class="col-start-2 row-start-1 flex items-center gap-2">
+        <ThemeToggle class="md:hidden" />
         <ProfileSwitcher />
         <ShoppingListButton @open="isShoppingListOpen = true" />
       </div>
