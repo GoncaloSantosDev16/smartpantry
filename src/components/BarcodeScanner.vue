@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { ref, onUnmounted, defineEmits } from "vue";
+import { ref, onUnmounted } from "vue";
 import { BarcodeDetector } from "barcode-detector";
 import {
   descreverErroCamara,

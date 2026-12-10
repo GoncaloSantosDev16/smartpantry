@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mount } from "@vue/test-utils";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { mount, flushPromises } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
+import { createRouter, createMemoryHistory } from "vue-router";
 import ProfileSwitcher from "./ProfileSwitcher.vue";
 import { useProfilesStore } from "@/stores/profiles";
 
@@ -14,6 +15,7 @@ const GINASIO = {
 };
 
 let wrapper;
+let router;
 
 function montar(perfis) {
   const pinia = createPinia();
@@ -21,9 +23,22 @@ function montar(perfis) {
   const store = useProfilesStore();
   store.profiles = perfis;
   store.loaded = true;
+
+  router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: "/", name: "home", component: { template: "<div />" } },
+      {
+        path: "/definicoes",
+        name: "settings",
+        component: { template: "<div />" },
+      },
+    ],
+  });
+
   // attachTo é preciso para os cliques fora do menu chegarem ao document
   wrapper = mount(ProfileSwitcher, {
-    global: { plugins: [pinia] },
+    global: { plugins: [pinia, router] },
     attachTo: document.body,
   });
   return store;
@@ -42,6 +57,7 @@ describe("ProfileSwitcher", () => {
   afterEach(() => {
     wrapper?.unmount();
     wrapper = null;
+    router = null;
   });
 
   it("mostra no cabeçalho o nome do perfil ativo", () => {
@@ -121,5 +137,18 @@ describe("ProfileSwitcher", () => {
     await porId("profile-switcher-toggle").trigger("click");
 
     expect(porId("profile-menu").exists()).toBe(false);
+  });
+
+  it("clicar em Definições e perfis fecha o menu e navega para settings", async () => {
+    montar([CASA, GINASIO]);
+    const pushSpy = vi.spyOn(router, "push");
+
+    await porId("profile-switcher-toggle").trigger("click");
+    await porId("manage-profiles-link").trigger("click");
+    await flushPromises();
+
+    expect(porId("profile-menu").exists()).toBe(false);
+    expect(pushSpy).toHaveBeenCalledWith({ name: "settings" });
+    expect(router.currentRoute.value.name).toBe("settings");
   });
 });
