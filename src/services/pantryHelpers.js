@@ -36,7 +36,13 @@ export function guessCategory(productCategory, available = []) {
 
 export function validateItem(item) {
   const errors = {}
-  if (!String(item.name ?? '').trim()) errors.name = 'O nome é obrigatório.'
+  const trimmedName = String(item.name ?? '').trim()
+  if (!trimmedName) {
+    errors.name = 'O nome é obrigatório.'
+  } else if (!/^[\p{L}\s]+$/u.test(trimmedName)) {
+    errors.name = 'O nome só pode conter letras.'
+  }
+
   if (!item.category) errors.category = 'Escolhe uma categoria.'
   const q = Number(item.quantity)
   if (!Number.isFinite(q) || q <= 0) errors.quantity = 'A quantidade deve ser maior que 0.'

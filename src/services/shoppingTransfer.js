@@ -43,6 +43,13 @@ export function buildTransferLines(shoppingItems = [], { categories = [] } = {})
 export function validateTransferLine(line) {
   const errors = {}
   if (!line?.included) return errors
+  const trimmedName = String(line.name ?? '').trim()
+  if (!trimmedName) {
+    errors.name = 'O nome é obrigatório.'
+  } else if (!/^[\p{L}\s]+$/u.test(trimmedName)) {
+    errors.name = 'O nome só pode conter letras.'
+  }
+
   const q = parseTransferQuantity(line.quantity)
   if (q === null || q <= 0) errors.quantity = 'A quantidade deve ser maior que 0.'
   else if (line.unit === 'un' && !Number.isInteger(q)) errors.quantity = 'Em unidades, usa números inteiros.'
