@@ -19,18 +19,18 @@ const estado = computed(
     })[props.timer.status],
 )
 
-const btn = 'cursor-pointer rounded-xl px-4 py-2 font-semibold active:scale-95 disabled:opacity-40'
+const btn = 'inline-flex h-11 items-center gap-1.5 rounded-xl px-4 font-semibold transition-colors active:scale-95 disabled:opacity-40'
 </script>
 
 <template>
   <div
-    class="flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3"
+    class="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3.5 text-gray-900 ring-2"
     :class="
       timer.status === 'done'
-        ? 'border-red-200 bg-red-50'
+        ? 'bg-red-50 ring-red-400'
         : timer.status === 'running'
-          ? 'border-[#42b883] bg-white'
-          : 'border-gray-200 bg-white'
+          ? 'bg-surface ring-amber-300'
+          : 'bg-surface ring-transparent'
     "
     data-testid="step-timer"
     :data-status="timer.status"
@@ -38,12 +38,12 @@ const btn = 'cursor-pointer rounded-xl px-4 py-2 font-semibold active:scale-95 d
   >
     <div class="flex flex-col">
       <span
-        class="font-mono text-3xl font-bold tabular-nums"
-        :class="timer.status === 'done' ? 'text-red-600' : 'text-gray-800'"
+        class="font-display text-[2.125rem] font-bold leading-none tracking-tight tabular-nums"
+        :class="timer.status === 'done' ? 'text-red-600' : 'text-gray-900'"
         data-testid="step-timer-clock"
         >{{ formatClock(timer.remaining) }}</span
       >
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500" data-testid="step-timer-state">
+      <span class="mt-1 text-xs font-semibold text-gray-500" data-testid="step-timer-state">
         {{ estado }}
       </span>
     </div>
@@ -52,7 +52,7 @@ const btn = 'cursor-pointer rounded-xl px-4 py-2 font-semibold active:scale-95 d
       <button
         v-if="timer.status === 'idle' || timer.status === 'paused'"
         type="button"
-        :class="[btn, 'border-0 bg-[#42b883] text-white']"
+        :class="[btn, 'border-0 bg-green-600 text-white hover:bg-green-500']"
         data-testid="step-timer-start"
         @click="emit('start')"
       >
@@ -61,7 +61,7 @@ const btn = 'cursor-pointer rounded-xl px-4 py-2 font-semibold active:scale-95 d
       <button
         v-if="timer.status === 'running'"
         type="button"
-        :class="[btn, 'border-0 bg-amber-500 text-white']"
+        :class="[btn, 'border-0 bg-amber-400 text-amber-950 hover:bg-amber-300']"
         data-testid="step-timer-pause"
         @click="emit('pause')"
       >
@@ -70,7 +70,7 @@ const btn = 'cursor-pointer rounded-xl px-4 py-2 font-semibold active:scale-95 d
       <button
         v-if="timer.status !== 'idle'"
         type="button"
-        :class="[btn, 'border border-gray-200 bg-white text-gray-700']"
+        :class="[btn, 'border border-gray-300 bg-surface text-gray-700 hover:bg-gray-50']"
         data-testid="step-timer-reset"
         @click="emit('reset')"
       >

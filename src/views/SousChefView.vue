@@ -72,28 +72,17 @@ const toneClass = {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl px-4 py-6 font-sans text-gray-800" data-testid="sous-chef-view">
-    <header class="mb-6 flex items-center gap-3">
-      <RouterLink
-        to="/"
-        data-testid="sous-chef-back"
-        aria-label="Voltar"
-        class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-lg"
-      >
-        ←
-      </RouterLink>
-      <div>
-        <h1 class="m-0 text-2xl font-extrabold text-[#42b883]">🧑‍🍳 Sous-Chef</h1>
-        <p class="m-0 text-sm text-gray-500">Escolhe as sobras e cria uma receita original.</p>
-      </div>
+  <div class="mx-auto max-w-5xl px-4 pt-5 text-gray-800 sm:px-6 md:pt-8" data-testid="sous-chef-view">
+    <header class="mb-6 md:mb-8">
+      <h1 class="page-title">Sous-Chef</h1>
+      <p class="page-subtitle">Escolhe as sobras e cria uma receita original.</p>
     </header>
 
-    <PersonalFiltersToggle />
-
-    <section class="card mb-6">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="m-0 text-lg font-bold">📦 Sobras da despensa</h2>
-        <span class="text-sm text-gray-500" data-testid="sous-chef-selected-count">
+    <div class="mb-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-start">
+    <section class="card">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="m-0 text-xl font-bold text-gray-900">Sobras da despensa</h2>
+        <span class="tabular text-sm font-medium text-gray-500" data-testid="sous-chef-selected-count">
           {{ selectedCount }} {{ selectedCount === 1 ? 'selecionado' : 'selecionados' }}
         </span>
       </div>
@@ -105,7 +94,7 @@ const toneClass = {
       </p>
 
       <template v-else>
-        <div class="mb-3 flex flex-wrap gap-2">
+        <div class="-ml-3 mb-3 flex flex-wrap gap-1">
           <button
             type="button"
             class="btn-ghost"
@@ -113,7 +102,8 @@ const toneClass = {
             :disabled="expiringIds.length === 0"
             @click="selectExpiring"
           >
-            ⏰ Selecionar o que expira
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7" /><path d="M12 10v3l2 1.5" /><path d="M10 3h4" /></svg>
+            Selecionar o que expira
           </button>
           <button
             type="button"
@@ -129,22 +119,22 @@ const toneClass = {
         <ul class="m-0 flex list-none flex-col gap-2 p-0">
           <li v-for="item in leftovers" :key="item.id" data-testid="leftover-item">
             <label
-              class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2"
-              :class="isSelected(item.id) ? 'border-[#42b883] bg-green-50' : 'border-gray-200 bg-white'"
+              class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition-colors"
+              :class="isSelected(item.id) ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'border-gray-200 bg-surface hover:border-gray-300'"
             >
               <input
                 type="checkbox"
-                class="h-5 w-5 accent-[#42b883]"
+                class="h-5 w-5 accent-green-600"
                 data-testid="leftover-checkbox"
                 :checked="isSelected(item.id)"
                 :disabled="loading"
                 @change="toggle(item.id)"
               />
-              <span class="flex-1 font-semibold" data-testid="leftover-name">{{ item.name }}</span>
-              <span class="text-sm text-gray-500" data-testid="leftover-qty">{{ item.quantity }} {{ item.unit }}</span>
+              <span class="min-w-0 flex-1 truncate font-semibold text-gray-900" data-testid="leftover-name">{{ item.name }}</span>
+              <span class="tabular whitespace-nowrap text-sm text-gray-500" data-testid="leftover-qty">{{ item.quantity }} {{ item.unit }}</span>
               <span
                 v-if="expiryLabel(item, pantry.now)"
-                class="rounded-full px-2 py-0.5 text-xs font-semibold"
+                class="whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold"
                 :class="toneClass[expiryTone(item, pantry.now)]"
                 data-testid="leftover-expiry"
               >
@@ -158,13 +148,16 @@ const toneClass = {
       <button
         type="button"
         data-testid="sous-chef-generate"
-        class="btn-primary mt-4 w-full disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        class="btn-primary mt-5 w-full sm:w-auto"
         :disabled="!canGenerate"
         @click="generateFromLeftovers"
       >
-        ✨ Gerar receita
+        <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4L4.5 10.5 10.2 9z" /><path d="M19 16v4M17 18h4" /></svg>
+        Gerar receita
       </button>
     </section>
+    <PersonalFiltersToggle />
+    </div>
 
     <GenAIStatus
       :loading="loading"
@@ -174,7 +167,7 @@ const toneClass = {
       @retry="generateFromLeftovers"
     />
 
-    <p v-if="incompleteError" class="text-center font-medium text-red-600" role="alert" data-testid="sous-chef-incomplete">
+    <p v-if="incompleteError" class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700" role="alert" data-testid="sous-chef-incomplete">
       {{ incompleteError }}
     </p>
   </div>

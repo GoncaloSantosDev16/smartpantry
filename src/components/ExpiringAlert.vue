@@ -27,10 +27,12 @@ const title = computed(() =>
     v-if="pantry.expiringCount > 0"
     data-testid="expiring-alert"
     role="alert"
-    class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 shadow-sm"
+    class="rounded-[1.25rem] border border-amber-200 bg-amber-50 p-4 sm:p-5"
   >
-    <h2 class="m-0 flex items-center gap-2 text-lg font-bold text-amber-800">
-      <span aria-hidden="true">⚠️</span>
+    <h2 class="m-0 flex items-center gap-2.5 text-base font-bold text-amber-900">
+      <span aria-hidden="true" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400 text-amber-950">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7" /><path d="M12 10v3l2 1.5" /><path d="M10 3h4" /></svg>
+      </span>
       <span data-testid="expiring-alert-title">{{ title }}</span>
     </h2>
 
@@ -40,15 +42,15 @@ const title = computed(() =>
         :key="item.id"
         data-testid="expiring-item"
         :data-name="item.name"
-        class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2 text-sm"
+        class="flex items-center justify-between gap-3 rounded-xl bg-surface/80 px-3 py-2 text-sm ring-1 ring-amber-100"
       >
-        <span class="font-semibold">
+        <span class="font-semibold text-gray-900">
           {{ item.name }}
-          <span class="font-normal text-gray-500">· {{ item.quantity }} {{ item.unit }}</span>
+          <span class="ml-1 font-normal text-gray-500">{{ item.quantity }} {{ item.unit }}</span>
         </span>
         <span
           class="whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold"
-          :class="isExpired(item, pantry.now) ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'"
+          :class="isExpired(item, pantry.now) ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-900'"
         >
           {{ expiryLabel(item.expirationDate, pantry.now) }}
         </span>
