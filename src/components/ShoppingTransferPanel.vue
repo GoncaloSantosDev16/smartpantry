@@ -1,7 +1,5 @@
 <script setup>
 import { openPicker } from '@/services/openPicker'
-// US-25 / SCRUM-168 — Passar os itens comprados para a despensa, em lote.
-// Cada item tem categoria, quantidade, unidade e validade; pode ficar de fora.
 import { computed, onMounted, ref } from "vue";
 import { useShoppingListStore } from "@/stores/shoppingList";
 import { useCategoriesStore } from "@/stores/categories";
@@ -15,6 +13,14 @@ const categories = useCategoriesStore();
 const lines = ref([]);
 const saving = ref(false);
 const saveError = ref("");
+
+const todayDate = computed(() => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+});
 
 onMounted(async () => {
   if (!categories.loaded) await categories.load();
@@ -108,8 +114,10 @@ async function confirm() {
             <input
               v-model="line.expirationDate"
               type="date"
+              :min="todayDate"
               data-testid="transfer-item-expiration"
               class="min-w-0 flex-1 cursor-pointer !py-2"
+              :class="{ 'has-error': errors[line.id]?.expirationDate }"
               @click="openPicker"
               :disabled="!line.included"
             />

@@ -17,27 +17,32 @@ import CategorySelect from '@/components/CategorySelect.vue'
 import { openPicker } from '@/services/openPicker'
 import { useCategoriesStore } from '@/stores/categories'
 
-// --- ESTADOS DA DESPENSA ---
 const pantry = usePantryStore();
 const pantryItems = computed(() => pantry.items);
-const activeInputMode = ref('manual'); // Pode ser: 'manual', 'camera', ou 'upload'
+const activeInputMode = ref('manual');
 const isShoppingListOpen = ref(false);
 
 const newItemName = ref('')
 const newItemQty = ref(1)
 const newItemUnit = ref('un')
 const newItemCategory = ref('Other')
-const newItemExpiration = ref('') // US-06: AAAA-MM-DD (input type="date")
+const newItemExpiration = ref('')
 const formErrors = ref({})
 
-// "un" só aceita inteiros (como na lista de compras): ao mudar para unidades arredonda.
+const todayDate = computed(() => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+})
+
 watch(newItemUnit, (u) => {
   if (u === 'un' && newItemQty.value !== '' && newItemQty.value != null) {
     newItemQty.value = Math.max(1, Math.round(Number(newItemQty.value) || 1))
   }
 })
 
-// US-05: categorias personalizadas (Pinia + Dexie)
 const categoriesStore = useCategoriesStore()
 const isCategoryModalOpen = ref(false)
 const allCategories = computed(() => categoriesStore.all)
@@ -51,12 +56,9 @@ async function onCategoryCreated(name) {
   }
 }
 
-
-// NOVO: Estado para controlar a edição (US-04)
 const editingId = ref(null);
 const formSection = ref(null);
 
-// Resumo do cabeçalho: quantos produtos há e quantos pedem atenção
 const pantrySummary = computed(() => {
   const total = pantryItems.value.length
   if (total === 0) return 'Ainda não tens produtos guardados.'
@@ -66,7 +68,6 @@ const pantrySummary = computed(() => {
   return `${produtos}, ${aExpirar} a expirar em breve.`
 })
 
-// Cor da faixa lateral de cada produto, conforme a validade
 function freshness(item) {
   if (!item.expirationDate) return 'none'
   if (isExpired(item, pantry.now)) return 'expired'
@@ -74,22 +75,17 @@ function freshness(item) {
   return 'fresh'
 }
 
-// Leitura de código de barras (câmara ou imagem) a decorrer
 const isLoading = ref(false)
 
-// CARREGAR OS DADOS (US-04 - Listar)
 onMounted(async () => {
   await pantry.load();
   await categoriesStore.load();
 });
 
-// --- LÓGICA DO FORMULÁRIO (US-03 Adicionar & US-04 Editar) ---
 function setInputMode(mode) {
-  // Se clicar no modo que já está ativo, volta para o manual (fechar)
   activeInputMode.value = activeInputMode.value === mode ? 'manual' : mode;
 }
 
-// NOVO: Função para limpar o formulário e resetar estados
 function resetForm() {
   newItemName.value = "";
   newItemQty.value = 1;
@@ -118,10 +114,8 @@ async function handleAddItem() {
 
   try {
     if (editingId.value) {
-      // US-04: ATUALIZAR ITEM EXISTENTE
       await pantry.updateItem(editingId.value, itemToValidate)
     } else {
-      // US-03: ADICIONAR NOVO ITEM
       await pantry.addItem(itemToValidate);
     }
 
@@ -132,9 +126,6 @@ async function handleAddItem() {
   }
 }
 
-// --- LÓGICA DE EDITAR E REMOVER (US-04) ---
-
-// Iniciar edição
 function startEdit(item) {
   editingId.value = item.id
   newItemName.value = item.name
@@ -143,11 +134,9 @@ function startEdit(item) {
   newItemCategory.value = item.category
   newItemExpiration.value = item.expirationDate ?? ''
 
-  // Leva o formulário para o ecrã (no telemóvel fica depois do aviso de validades)
   formSection.value?.scrollIntoView?.({ behavior: "smooth", block: "start" });
 }
 
-// Remover item
 async function removeItem(id) {
   try {
     await pantry.removeItem(id);
@@ -157,9 +146,8 @@ async function removeItem(id) {
   }
 }
 
-// --- LÓGICA DA CÂMARA ---
 async function handleScan(barcode) {
-  activeInputMode.value = 'manual'; // Volta ao modo manual após ler
+  activeInputMode.value = 'manual';
   isLoading.value = true;
 
   try {
@@ -167,7 +155,6 @@ async function handleScan(barcode) {
 
     const apiProduct = apiResult?.product || {};
 
-    // 1. Atualizado: Procura por 'name' primeiro (para apanhar "Nutella")
     newItemName.value = apiProduct.name || apiProduct.product_name || `Produto (${barcode})`;
 
     if (apiProduct.quantity) {
@@ -176,14 +163,11 @@ async function handleScan(barcode) {
       if (parsed.unit) newItemUnit.value = parsed.unit;
     }
 
-    // 2. Atualizado: Procura por 'category' primeiro (para apanhar "breakfasts")
-    // Substitui o bloco "if (apiProduct.categories) { ... }" por isto:
     const apiCategory = apiProduct.category || apiProduct.categories;
     if (apiCategory) {
       newItemCategory.value = apiCategory;
     }
 
-    // Assegurar que não estamos em modo de edição ao adicionar via scanner
     editingId.value = null;
     await handleAddItem();
 
@@ -193,9 +177,7 @@ async function handleScan(barcode) {
     isLoading.value = false;
   }
 }
-
 </script>
-
 
 <template>
   <div class="mx-auto max-w-5xl px-4 pt-5 text-gray-800 sm:px-6 md:pt-8" data-testid="home">
@@ -219,8 +201,6 @@ async function handleScan(barcode) {
     <ShoppingListDrawer v-model:open="isShoppingListOpen" />
 
     <main class="flex flex-col gap-5 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start md:gap-6">
-
-      <!-- ZONA 1: ADICIONAR À DESPENSA -->
       <section
         ref="formSection"
         class="card relative z-10 order-2 scroll-mt-4 md:order-1 md:sticky md:top-24"
@@ -231,7 +211,6 @@ async function handleScan(barcode) {
             {{ editingId ? 'Editar Ingrediente' : 'Novo Ingrediente' }}
           </h2>
 
-          <!-- TABS DE SELEÇÃO DE MODO -->
           <div class="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1" role="group" aria-label="Como adicionar">
             <button
               type="button"
@@ -275,7 +254,6 @@ async function handleScan(barcode) {
           </div>
         </div>
 
-        <!-- RENDERIZAÇÃO CONDICIONAL DOS COMPONENTES DE LEITURA -->
         <div
           v-if="activeInputMode === 'camera'"
           data-testid="scanner-panel"
@@ -300,7 +278,6 @@ async function handleScan(barcode) {
           A procurar o produto…
         </p>
 
-        <!-- FORMULÁRIO -->
         <form @submit.prevent="handleAddItem" class="flex flex-col gap-4" data-testid="item-form">
           <div class="flex flex-col gap-1.5">
             <label class="field-label" for="item-name">Produto</label>
@@ -335,8 +312,6 @@ async function handleScan(barcode) {
               :options="allCategories"
               :invalid="Boolean(formErrors.category)"
             />
-            <!-- Lista de categorias também como <datalist> (não ligada ao campo):
-                 os testes do Katalon (CustomCategoriesSteps) procuram-na aqui. -->
             <datalist id="category-options">
               <option v-for="cat in allCategories" :key="cat" :value="cat"></option>
             </datalist>
@@ -384,22 +359,26 @@ async function handleScan(barcode) {
 
           <div class="flex flex-col gap-1.5">
             <label class="field-label" for="item-expiration">
-              Validade <span class="font-normal text-gray-500">(opcional)</span>
+              Validade
             </label>
             <input
               id="item-expiration"
               v-model="newItemExpiration"
               data-testid="item-expiration"
               type="date"
+              :min="todayDate"
               class="cursor-pointer"
               @click="openPicker"
               :class="{ 'has-error': formErrors.expiresOn }"
             />
-            <span v-if="formErrors.expiresOn" class="text-xs font-medium text-red-600">{{ formErrors.expiresOn }}</span>
+            <span
+              v-if="formErrors.expiresOn"
+              data-testid="error-expiration"
+              class="text-xs font-medium text-red-600"
+            >{{ formErrors.expiresOn }}</span>
           </div>
 
           <div class="mt-1 flex gap-2">
-            <!-- US-04: em modo de edição, "Guardar" + "Cancelar" -->
             <button
               v-if="editingId"
               type="button"
@@ -421,116 +400,111 @@ async function handleScan(barcode) {
         />
       </section>
 
-      <!-- Coluna da direita (no PC): aviso de validades em cima, só quando há produtos
-           a expirar; senão a lista da despensa começa logo no topo. No telemóvel os
-           filhos entram na coluna principal: aviso, formulário, lista. -->
       <div class="contents md:order-2 md:flex md:flex-col md:gap-5">
-      <!-- US-06: ALERTA DE ITENS A EXPIRAR (48h) -->
-      <div class="order-1 empty:hidden">
-        <ExpiringAlert />
-      </div>
-
-      <!-- ZONA 2: LISTA DA DESPENSA -->
-      <section class="order-3" aria-labelledby="pantry-list-title">
-        <div class="mb-3 flex items-baseline justify-between gap-3 px-1">
-          <h2 id="pantry-list-title" class="m-0 text-xl font-bold text-gray-900">Na despensa</h2>
-          <span v-if="pantryItems.length" class="tabular text-sm font-medium text-gray-500">
-            {{ pantryItems.length }} {{ pantryItems.length === 1 ? 'produto' : 'produtos' }}
-          </span>
+        <div class="order-1 empty:hidden">
+          <ExpiringAlert />
         </div>
 
-        <ul class="m-0 flex list-none flex-col gap-2 p-0" data-testid="pantry-list">
-          <li
-            v-if="pantryItems.length === 0"
-            data-testid="pantry-empty"
-            class="rounded-2xl border-2 border-dashed border-gray-200 bg-surface/60 px-6 py-12 text-center text-gray-500"
-          >
-            <svg class="mx-auto mb-3 h-10 w-10 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8.5 3.5h7" />
-              <path d="M7 8.2c0-.9.7-1.7 1.7-1.7h6.6c1 0 1.7.8 1.7 1.7V18a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18z" />
-            </svg>
-            A tua despensa está vazia. Adiciona o primeiro produto no formulário.
-          </li>
-          <li
-            v-for="item in pantryItems"
-            :key="item.id"
-            data-testid="pantry-item"
-            :data-name="item.name"
-            :data-expiring="isExpiringSoon(item, pantry.now)"
-            :data-freshness="freshness(item)"
-            :class="[
-              'relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pl-5 pr-2 shadow-[0_1px_2px_rgb(23_32_27/0.04)]',
-              freshness(item) === 'expired'
-                ? 'border-red-200 bg-red-50/70'
-                : freshness(item) === 'soon'
-                  ? 'border-amber-200 bg-amber-50/70'
-                  : 'border-gray-200 bg-surface',
-            ]"
-          >
-            <span
-              aria-hidden="true"
+        <section class="order-3" aria-labelledby="pantry-list-title">
+          <div class="mb-3 flex items-baseline justify-between gap-3 px-1">
+            <h2 id="pantry-list-title" class="m-0 text-xl font-bold text-gray-900">Na despensa</h2>
+            <span v-if="pantryItems.length" class="tabular text-sm font-medium text-gray-500">
+              {{ pantryItems.length }} {{ pantryItems.length === 1 ? 'produto' : 'produtos' }}
+            </span>
+          </div>
+
+          <ul class="m-0 flex list-none flex-col gap-2 p-0" data-testid="pantry-list">
+            <li
+              v-if="pantryItems.length === 0"
+              data-testid="pantry-empty"
+              class="rounded-2xl border-2 border-dashed border-gray-200 bg-surface/60 px-6 py-12 text-center text-gray-500"
+            >
+              <svg class="mx-auto mb-3 h-10 w-10 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8.5 3.5h7" />
+                <path d="M7 8.2c0-.9.7-1.7 1.7-1.7h6.6c1 0 1.7.8 1.7 1.7V18a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18z" />
+              </svg>
+              A tua despensa está vazia. Adiciona o primeiro produto no formulário.
+            </li>
+            <li
+              v-for="item in pantryItems"
+              :key="item.id"
+              data-testid="pantry-item"
+              :data-name="item.name"
+              :data-expiring="isExpiringSoon(item, pantry.now)"
+              :data-freshness="freshness(item)"
               :class="[
-                'absolute inset-y-0 left-0 w-1.5',
-                {
-                  expired: 'bg-red-500',
-                  soon: 'bg-amber-400',
-                  fresh: 'bg-green-500',
-                  none: 'bg-gray-200',
-                }[freshness(item)],
+                'relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pl-5 pr-2 shadow-[0_1px_2px_rgb(23_32_27/0.04)]',
+                freshness(item) === 'expired'
+                  ? 'border-red-200 bg-red-50/70'
+                  : freshness(item) === 'soon'
+                    ? 'border-amber-200 bg-amber-50/70'
+                    : 'border-gray-200 bg-surface',
               ]"
-            ></span>
+            >
+              <span
+                aria-hidden="true"
+                :class="[
+                  'absolute inset-y-0 left-0 w-1.5',
+                  {
+                    expired: 'bg-red-500',
+                    soon: 'bg-amber-400',
+                    fresh: 'bg-green-500',
+                    none: 'bg-gray-200',
+                  }[freshness(item)],
+                ]"
+              ></span>
 
-            <div class="min-w-0 flex-1">
-              <strong data-testid="pantry-item-name" class="block truncate text-base font-semibold text-gray-900">{{ item.name }}</strong>
-              <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                <span data-testid="pantry-item-category" class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-                  {{ item.category }}
-                </span>
-                <span
-                  v-if="item.expirationDate"
-                  data-testid="pantry-item-expiry"
-                  :class="[
-                    'rounded-md px-2 py-0.5 text-xs font-semibold',
-                    isExpired(item, pantry.now) ? 'bg-red-100 text-red-700'
-                      : isExpiringSoon(item, pantry.now) ? 'bg-amber-100 text-amber-800'
-                      : 'text-gray-500',
-                  ]"
-                >
-                  {{ expiryLabel(item.expirationDate, pantry.now) }}
-                </span>
+              <div class="min-w-0 flex-1">
+                <strong data-testid="pantry-item-name" class="block truncate text-base font-semibold text-gray-900">{{ item.name }}</strong>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span data-testid="pantry-item-category" class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+                    {{ item.category }}
+                  </span>
+                  <span
+                    v-if="item.expirationDate"
+                    data-testid="pantry-item-expiry"
+                    :class="[
+                      'rounded-md px-2 py-0.5 text-xs font-semibold',
+                      isExpired(item, pantry.now) ? 'bg-red-100 text-red-700'
+                        : isExpiringSoon(item, pantry.now) ? 'bg-amber-100 text-amber-800'
+                        : 'text-gray-500',
+                    ]"
+                  >
+                    {{ expiryLabel(item.expirationDate, pantry.now) }}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <span
-              data-testid="pantry-item-qty"
-              class="tabular shrink-0 whitespace-nowrap rounded-lg bg-green-50 px-2.5 py-1 text-sm font-bold text-green-800 ring-1 ring-green-200"
-            >{{ item.quantity }} {{ item.unit }}</span>
+              <span
+                data-testid="pantry-item-qty"
+                class="tabular shrink-0 whitespace-nowrap rounded-lg bg-green-50 px-2.5 py-1 text-sm font-bold text-green-800 ring-1 ring-green-200"
+              >{{ item.quantity }} {{ item.unit }}</span>
 
-            <div class="flex shrink-0 items-center">
-              <button
-                type="button"
-                @click="startEdit(item)"
-                data-testid="btn-edit-item"
-                class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
-                title="Editar item"
-                :aria-label="`Editar ${item.name}`"
-              >
-                <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
-              </button>
-              <button
-                type="button"
-                @click="removeItem(item.id)"
-                data-testid="btn-remove-item"
-                class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-red-100 hover:text-red-700"
-                title="Remover item"
-                :aria-label="`Remover ${item.name}`"
-              >
-                <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14" /><path d="M10 11v6M14 11v6" /><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7" /><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2" /></svg>
-              </button>
-            </div>
-          </li>
-        </ul>
-      </section>
+              <div class="flex shrink-0 items-center">
+                <button
+                  type="button"
+                  @click="startEdit(item)"
+                  data-testid="btn-edit-item"
+                  class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                  title="Editar item"
+                  :aria-label="`Editar ${item.name}`"
+                >
+                  <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
+                </button>
+                <button
+                  type="button"
+                  @click="removeItem(item.id)"
+                  data-testid="btn-remove-item"
+                  class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-red-100 hover:text-red-700"
+                  title="Remover item"
+                  :aria-label="`Remover ${item.name}`"
+                >
+                  <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14" /><path d="M10 11v6M14 11v6" /><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7" /><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2" /></svg>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </section>
       </div>
     </main>
   </div>
