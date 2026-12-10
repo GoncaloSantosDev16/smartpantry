@@ -61,11 +61,11 @@ public class MissingIngredientsSteps {
             pedido.onerror = function () { window.__listaVazia = true }
         ''', null)
 
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             if (WebUI.executeJavaScript('return window.__listaVazia === true', null)) {
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
         KeywordUtil.markFailedAndStop('Não foi possível esvaziar a lista de compras no IndexedDB.')
     }
@@ -109,7 +109,7 @@ public class MissingIngredientsSteps {
     @When("^I add the missing ingredients of \"([^\"]*)\" to the shopping list\$")
     public void adicionarEmFalta(String titulo) {
         WebUI.waitForElementClickable(botaoAdicionar(titulo), Suporte.ESPERA)
-        WebUI.click(botaoAdicionar(titulo))
+        Suporte.clicar(botaoAdicionar(titulo))
         // O botão dá lugar a "✓ Na lista de compras" quando a store acaba de gravar.
         WebUI.waitForElementPresent(
             Suporte.porCss(cartao(titulo) + " [data-testid='recipe-missing-on-list']"), Suporte.ESPERA)
@@ -120,7 +120,7 @@ public class MissingIngredientsSteps {
         TestObject mais = Suporte.porCss(
             cartao(titulo) + " [data-testid='recipe-ingredient'][data-name='" + nome + "'] [data-testid='recipe-ingredient-to-pantry']")
         WebUI.waitForElementClickable(mais, Suporte.ESPERA)
-        WebUI.click(mais)
+        Suporte.clicar(mais)
     }
 
     // ----------------------------------------------------------------- Then
@@ -128,9 +128,9 @@ public class MissingIngredientsSteps {
     @Then("^the recipe \"([^\"]*)\" offers to add (\\d+) ingredients? to the shopping list\$")
     public void ofereceAdicionar(String titulo, int quantos) {
         WebUI.verifyElementAttributeValue(botaoAdicionar(titulo), 'data-count', String.valueOf(quantos), Suporte.ESPERA)
-        String texto = WebUI.getText(botaoAdicionar(titulo))
+        String texto = Suporte.texto(botaoAdicionar(titulo))
         if (!texto.contains('Adicionar ' + quantos)) {
-            KeywordUtil.markFailed("O botão diz '" + texto + "' e devia oferecer " + quantos + " ingrediente(s).")
+            Suporte.falhar("O botão diz '" + texto + "' e devia oferecer " + quantos + " ingrediente(s).")
         }
     }
 
@@ -154,7 +154,7 @@ public class MissingIngredientsSteps {
 
     @Then("^the pantry on the recipes page includes \"([^\"]*)\"\$")
     public void despensaInclui(String nome) {
-        for (int tentativa = 0; tentativa < Suporte.ESPERA; tentativa++) {
+        for (int tentativa = 0; tentativa < Suporte.ESPERA * 4; tentativa++) {
             String textos = String.valueOf(WebUI.executeJavaScript('''
                 var itens = document.querySelectorAll("[data-testid='pantry-ingredient']")
                 return Array.prototype.map.call(itens, function (i) { return i.textContent.trim() }).join('|')
@@ -162,8 +162,8 @@ public class MissingIngredientsSteps {
             if (textos.split('\\|').any { it.startsWith(nome) }) {
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
-        KeywordUtil.markFailed("A despensa da página de receitas não mostra '" + nome + "'.")
+        Suporte.falhar("A despensa da página de receitas não mostra '" + nome + "'.")
     }
 }
