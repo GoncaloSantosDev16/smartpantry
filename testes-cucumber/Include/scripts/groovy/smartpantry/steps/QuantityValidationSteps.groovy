@@ -44,17 +44,17 @@ public class QuantityValidationSteps {
         String mensagem = estado[3]
 
         if (valido) {
-            KeywordUtil.markFailed("The browser accepted the value of '" + testId + "', but it should be rejected (" + motivo + ").")
+            Suporte.falhar("The browser accepted the value of '" + testId + "', but it should be rejected (" + motivo + ").")
             return
         }
         if (mensagem.trim().isEmpty()) {
-            KeywordUtil.markFailed("The browser rejected '" + testId + "' but shows no validation message.")
+            Suporte.falhar("The browser rejected '" + testId + "' but shows no validation message.")
         }
         if (motivo == 'below the minimum' && !abaixoDoMinimo) {
-            KeywordUtil.markFailed("Expected '" + testId + "' to be below the minimum. Message: " + mensagem)
+            Suporte.falhar("Expected '" + testId + "' to be below the minimum. Message: " + mensagem)
         }
         if (motivo == 'not a valid step' && !passoErrado) {
-            KeywordUtil.markFailed("Expected '" + testId + "' to break the step. Message: " + mensagem)
+            Suporte.falhar("Expected '" + testId + "' to break the step. Message: " + mensagem)
         }
         KeywordUtil.logInfo("Browser validation pop-up for '" + testId + "': " + mensagem)
     }
@@ -82,7 +82,7 @@ public class QuantityValidationSteps {
     public void campoQuantidadeProduto(String esperado) {
         String valor = WebUI.getAttribute(Suporte.porTestId('input-quantity'), 'value')
         if (Double.parseDouble(valor) != Double.parseDouble(esperado)) {
-            KeywordUtil.markFailed("Expected the quantity field to show " + esperado + " but it shows " + valor + ".")
+            Suporte.falhar("Expected the quantity field to show " + esperado + " but it shows " + valor + ".")
         }
     }
 
@@ -96,13 +96,14 @@ public class QuantityValidationSteps {
         // Depois de adicionar, o formulário é limpo; por isso verifica-se que não ficou erro do browser nem da app.
         WebUI.verifyElementNotPresent(Suporte.porTestId('error-quantity'), 2)
         if (!estadoDoCampo('input-quantity')[0]) {
-            KeywordUtil.markFailed('The browser still rejects the product quantity.')
+            Suporte.falhar('The browser still rejects the product quantity.')
         }
     }
 
     @Then("^I see an error saying the quantity must be greater than zero\$")
     public void erroQuantidadeProduto() {
         WebUI.waitForElementVisible(Suporte.porTestId('error-quantity'), Suporte.ESPERA)
+        WebUI.verifyElementVisible(Suporte.porTestId('error-quantity'))
     }
 
     // ------------------------------------------------------- shopping list
@@ -121,7 +122,7 @@ public class QuantityValidationSteps {
 
     @When("^I try to add it to the shopping list\$")
     public void tentarAdicionarLista() {
-        WebUI.click(Suporte.porTestId('shopping-item-add'))
+        Suporte.clicar(Suporte.porTestId('shopping-item-add'))
     }
 
     @Then("^the browser rejects the shopping list quantity because it is \"(below the minimum|not a valid step)\"\$")
@@ -133,15 +134,15 @@ public class QuantityValidationSteps {
     public void campoQuantidadeLista(String esperado) {
         String valor = WebUI.getAttribute(Suporte.porTestId('shopping-item-qty'), 'value')
         if (Double.parseDouble(valor) != Double.parseDouble(esperado)) {
-            KeywordUtil.markFailed("Expected the quantity field to show " + esperado + " but it shows " + valor + ".")
+            Suporte.falhar("Expected the quantity field to show " + esperado + " but it shows " + valor + ".")
         }
     }
 
     @Then("^the shopping item \"([^\"]*)\" shows \"([^\"]*)\"\$")
     public void itemListaMostra(String nome, String texto) {
-        String visto = WebUI.getText(Suporte.porCss("li[data-testid='shopping-item'][data-name='" + nome + "']"))
+        String visto = Suporte.texto(Suporte.porCss("li[data-testid='shopping-item'][data-name='" + nome + "']"))
         if (!visto.contains(texto)) {
-            KeywordUtil.markFailed("Expected '" + nome + "' to show '" + texto + "' but saw '" + visto + "'.")
+            Suporte.falhar("Expected '" + nome + "' to show '" + texto + "' but saw '" + visto + "'.")
         }
     }
 }

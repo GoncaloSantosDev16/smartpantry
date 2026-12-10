@@ -48,9 +48,9 @@ public class TimesCookedSteps {
     private static void verificarContador(TestObject contador, int vezes) {
         WebUI.waitForElementPresent(contador, Suporte.ESPERA)
         WebUI.verifyElementAttributeValue(contador, 'data-count', String.valueOf(vezes), Suporte.ESPERA)
-        String texto = WebUI.getText(contador)
+        String texto = Suporte.texto(contador)
         if (!texto.contains(textoEsperado(vezes))) {
-            KeywordUtil.markFailed("The counter shows '" + texto + "' and should show '" + textoEsperado(vezes) + "'.")
+            Suporte.falhar("The counter shows '" + texto + "' and should show '" + textoEsperado(vezes) + "'.")
         }
     }
 
@@ -59,7 +59,7 @@ public class TimesCookedSteps {
     @When("^I leave the summary without confirming\$")
     public void sairDoResumoSemConfirmar() {
         WebUI.waitForElementClickable(Suporte.porTestId('meal-summary-back'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('meal-summary-back'))
+        Suporte.clicar(Suporte.porTestId('meal-summary-back'))
         WebUI.waitForElementPresent(Suporte.porTestId('recipe-detail'), Suporte.ESPERA)
     }
 

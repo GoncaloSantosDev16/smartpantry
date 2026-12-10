@@ -58,10 +58,10 @@ public class ProfileSteps {
         ''', [defaultName, otherName])
 
         String estado = null
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             estado = WebUI.executeJavaScript('return window.__perfisCriados', null)
             if (estado != null) break
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
         if (estado != 'ok') {
             KeywordUtil.markFailedAndStop('Could not create the test profiles (state: ' + estado + ')')
@@ -73,14 +73,14 @@ public class ProfileSteps {
     @When("^I open the profile menu\$")
     public void iOpenTheProfileMenu() {
         WebUI.waitForElementClickable(Suporte.porTestId('profile-switcher-toggle'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('profile-switcher-toggle'))
+        Suporte.clicar(Suporte.porTestId('profile-switcher-toggle'))
         WebUI.waitForElementPresent(Suporte.porTestId('profile-menu'), Suporte.ESPERA)
     }
 
     @When("^I switch to the profile \"([^\"]*)\"\$")
     public void iSwitchToTheProfile(String name) {
         iOpenTheProfileMenu()
-        WebUI.click(opcaoDoPerfil(name))
+        Suporte.clicar(opcaoDoPerfil(name))
         WebUI.waitForElementNotPresent(Suporte.porTestId('profile-menu'), Suporte.ESPERA)
     }
 

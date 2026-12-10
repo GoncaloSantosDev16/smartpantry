@@ -36,14 +36,14 @@ public class ExpiringAlertSteps {
 
         Suporte.escreverCampo('input-name', nome)
         Suporte.escreverCampo('item-expiration', validade)
-        WebUI.click(Suporte.porTestId('btn-add-item'))
+        Suporte.clicar(Suporte.porTestId('btn-add-item'))
 
         WebUI.waitForElementPresent(itemDaDespensa(nome), Suporte.ESPERA)
     }
 
     @When("^I remove the product \"([^\"]*)\" from the pantry\$")
     public void removerProduto(String nome) {
-        WebUI.click(Suporte.porCss("[data-testid='pantry-item'][data-name='" + nome + "'] [data-testid='btn-remove-item']"))
+        Suporte.clicar(Suporte.porCss("[data-testid='pantry-item'][data-name='" + nome + "'] [data-testid='btn-remove-item']"))
         WebUI.waitForElementNotPresent(itemDaDespensa(nome), Suporte.ESPERA)
     }
 
