@@ -71,28 +71,28 @@ public class RecipeCollectionsSteps {
             pedido.onerror = function () { window.__colecao = 'erro' }
         ''', [nome, tituloDaReceita])
 
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             Object estado = WebUI.executeJavaScript('return window.__colecao', null)
             if (estado == true) {
                 return
             }
             if ('sem-receita'.equals(estado)) {
-                KeywordUtil.markFailed('The recipe "' + tituloDaReceita + '" does not exist, so it cannot go in the collection.')
+                Suporte.falhar('The recipe "' + tituloDaReceita + '" does not exist, so it cannot go in the collection.')
                 return
             }
             if ('erro'.equals(estado)) {
-                KeywordUtil.markFailed('Could not seed the collection "' + nome + '" into IndexedDB.')
+                Suporte.falhar('Could not seed the collection "' + nome + '" into IndexedDB.')
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
-        KeywordUtil.markFailed('Timed out while seeding the collection "' + nome + '".')
+        Suporte.falhar('Timed out while seeding the collection "' + nome + '".')
     }
 
     private static void escreverNomeEGuardar(String nome) {
         WebUI.waitForElementVisible(Suporte.porTestId('collection-name-input'), Suporte.ESPERA)
         Suporte.escreverCampo('collection-name-input', nome)
-        WebUI.click(Suporte.porTestId('collection-save'))
+        Suporte.clicar(Suporte.porTestId('collection-save'))
     }
 
     // ---------------------------------------------------------------- Given
@@ -112,27 +112,27 @@ public class RecipeCollectionsSteps {
     @When("^I create the collection \"([^\"]*)\"\$")
     public void criarColecao(String nome) {
         WebUI.waitForElementClickable(Suporte.porTestId('collection-new'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('collection-new'))
+        Suporte.clicar(Suporte.porTestId('collection-new'))
         escreverNomeEGuardar(nome)
     }
 
     @When("^I filter by the collection \"([^\"]*)\"\$")
     public void filtrarPorColecao(String nome) {
         WebUI.waitForElementClickable(filtro(nome), Suporte.ESPERA)
-        WebUI.click(filtro(nome))
+        Suporte.clicar(filtro(nome))
         WebUI.verifyElementAttributeValue(filtro(nome), 'aria-pressed', 'true', Suporte.ESPERA)
     }
 
     @When("^I show all the saved recipes\$")
     public void mostrarTodas() {
-        WebUI.click(Suporte.porTestId('collection-filter-all'))
+        Suporte.clicar(Suporte.porTestId('collection-filter-all'))
         WebUI.verifyElementAttributeValue(Suporte.porTestId('collection-filter-all'), 'aria-pressed', 'true', Suporte.ESPERA)
     }
 
     @When("^I rename the selected collection to \"([^\"]*)\"\$")
     public void mudarNome(String nome) {
         WebUI.waitForElementClickable(Suporte.porTestId('collection-rename'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('collection-rename'))
+        Suporte.clicar(Suporte.porTestId('collection-rename'))
         escreverNomeEGuardar(nome)
         WebUI.waitForElementNotPresent(Suporte.porTestId('collection-form'), Suporte.ESPERA)
     }
@@ -140,16 +140,16 @@ public class RecipeCollectionsSteps {
     @When("^I delete the selected collection\$")
     public void apagarColecao() {
         WebUI.waitForElementClickable(Suporte.porTestId('collection-delete'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('collection-delete'))
+        Suporte.clicar(Suporte.porTestId('collection-delete'))
         WebUI.waitForElementClickable(Suporte.porTestId('collection-delete-confirm'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('collection-delete-confirm'))
+        Suporte.clicar(Suporte.porTestId('collection-delete-confirm'))
         WebUI.verifyElementAttributeValue(Suporte.porTestId('collection-filter-all'), 'aria-pressed', 'true', Suporte.ESPERA)
     }
 
     @When("^I open the collections of the recipe\$")
     public void abrirColecoesDaReceita() {
         WebUI.waitForElementClickable(Suporte.porTestId('recipe-collections-button'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('recipe-collections-button'))
+        Suporte.clicar(Suporte.porTestId('recipe-collections-button'))
         WebUI.waitForElementVisible(Suporte.porTestId('recipe-collections-panel'), Suporte.ESPERA)
     }
 
@@ -157,7 +157,7 @@ public class RecipeCollectionsSteps {
     public void juntarAColecao(String nome) {
         WebUI.waitForElementPresent(caixaDaColecao(nome), Suporte.ESPERA)
         if (!WebUI.verifyElementChecked(caixaDaColecao(nome), 1, com.kms.katalon.core.model.FailureHandling.OPTIONAL)) {
-            WebUI.click(caixaDaColecao(nome))
+            Suporte.clicar(caixaDaColecao(nome))
         }
         WebUI.waitForElementPresent(etiquetaDaReceita(nome), Suporte.ESPERA)
     }
@@ -166,7 +166,7 @@ public class RecipeCollectionsSteps {
     public void tirarDaColecao(String nome) {
         WebUI.waitForElementPresent(caixaDaColecao(nome), Suporte.ESPERA)
         if (WebUI.verifyElementChecked(caixaDaColecao(nome), 1, com.kms.katalon.core.model.FailureHandling.OPTIONAL)) {
-            WebUI.click(caixaDaColecao(nome))
+            Suporte.clicar(caixaDaColecao(nome))
         }
         WebUI.waitForElementNotPresent(etiquetaDaReceita(nome), Suporte.ESPERA)
     }
@@ -175,7 +175,7 @@ public class RecipeCollectionsSteps {
     public void criarColecaoNaReceita(String nome) {
         WebUI.waitForElementVisible(Suporte.porTestId('recipe-collection-new-input'), Suporte.ESPERA)
         Suporte.escreverCampo('recipe-collection-new-input', nome)
-        WebUI.click(Suporte.porTestId('recipe-collection-create'))
+        Suporte.clicar(Suporte.porTestId('recipe-collection-create'))
     }
 
     // ----------------------------------------------------------------- Then

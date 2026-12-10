@@ -29,17 +29,16 @@ class ManualEntrySteps {
 
 	@Given("the user is on the main Pantry page")
 	def openApp() {
-		WebUI.openBrowser('')
-		WebUI.maximizeWindow()
+		// O browser já foi aberto pelo Hooks.groovy; abrir outro aqui deixava o primeiro órfão.
 		WebUI.navigateToUrl(BASE_URL)
 		WebUI.waitForPageLoad(10)
 
 		// Browser novo = base de dados vazia, por isso a app mostra o onboarding.
 		// Se aparecer, passa os 3 passos com os valores por defeito.
 		if (WebUI.waitForElementPresent(byTestId('onboarding'), 5, FailureHandling.OPTIONAL)) {
-			WebUI.click(byTestId('onboarding-next'))
-			WebUI.click(byTestId('onboarding-next'))
-			WebUI.click(byTestId('onboarding-finish'))
+			Suporte.clicar(byTestId('onboarding-next'))
+			Suporte.clicar(byTestId('onboarding-next'))
+			Suporte.clicar(byTestId('onboarding-finish'))
 		}
 
 		WebUI.waitForElementPresent(byTestId('home'), 10)
@@ -59,7 +58,7 @@ class ManualEntrySteps {
 
 		TestObject tab = byTestId(testId)
 		WebUI.waitForElementClickable(tab, 5)
-		WebUI.click(tab)
+		Suporte.clicar(tab)
 	}
 
 	@When("they fill the name with {string}")
@@ -85,7 +84,7 @@ class ManualEntrySteps {
 		// Só existe um botão de submeter no formulário
 		TestObject btnAdd = byTestId('btn-add-item')
 		WebUI.waitForElementClickable(btnAdd, 5)
-		WebUI.click(btnAdd)
+		Suporte.clicar(btnAdd)
 	}
 
 	@Then("the product {string} should appear in the pantry list")
@@ -95,12 +94,6 @@ class ManualEntrySteps {
 		WebUI.verifyElementPresent(produtoNaLista, 5)
 	}
 
-	// Corre sempre no fim de cada cenário, passe ou falhe
-	@After
-	void closeApp(Scenario scenario) {
-		if (scenario.isFailed()) {
-		WebUI.takeScreenshot(FailureHandling.OPTIONAL)
-		}
-	WebUI.closeBrowser(FailureHandling.OPTIONAL)
-}
+	// O browser é fechado (e a captura em caso de falha é tirada) pelo Hooks.groovy.
+	// Um @After aqui corria em TODOS os cenários do projeto, não só nestes.
 }

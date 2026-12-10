@@ -24,7 +24,7 @@ public class CustomCategoriesSteps {
 
     @When('the user opens the new category modal')
     public void openNewCategoryModal() {
-        WebUI.click(Suporte.porTestId('btn-new-category'))
+        Suporte.clicar(Suporte.porTestId('btn-new-category'))
     }
 
     @When('creates the custom category {string}')
@@ -34,7 +34,7 @@ public class CustomCategoriesSteps {
 
         WebUI.waitForElementVisible(modalInput, Suporte.ESPERA)
         WebUI.setText(modalInput, categoryName)
-        WebUI.click(submitButton)
+        Suporte.clicar(submitButton)
     }
 
     @When('attempts to create duplicate category {string}')
@@ -45,7 +45,7 @@ public class CustomCategoriesSteps {
         WebUI.waitForElementVisible(modalInput, Suporte.ESPERA)
         WebUI.setText(modalInput, categoryName)
         if (WebUI.verifyElementClickable(submitButton, FailureHandling.OPTIONAL)) {
-            WebUI.click(submitButton)
+            Suporte.clicar(submitButton)
         }
     }
 

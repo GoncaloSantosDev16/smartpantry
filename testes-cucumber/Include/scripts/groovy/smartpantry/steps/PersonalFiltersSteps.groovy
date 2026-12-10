@@ -62,10 +62,10 @@ public class PersonalFiltersSteps {
         ''', [defaultName, defaultAllergy, otherName, otherAllergy])
 
         String estado = null
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             estado = WebUI.executeJavaScript('return window.__perfisCriados', null)
             if (estado != null) break
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
         if (estado != 'ok') {
             KeywordUtil.markFailedAndStop('Could not create the test profiles (state: ' + estado + ')')
@@ -85,11 +85,14 @@ public class PersonalFiltersSteps {
     public void iTurnTheToggle(String state) {
         boolean wanted = (state == 'on')
         if (toggleIsOn() != wanted) {
-            WebUI.click(Suporte.porTestId('personal-filters-toggle'))
+            Suporte.clicar(Suporte.porTestId('personal-filters-toggle'))
         }
         // Wait for Vue to re-render before the next step reads the state.
-        for (int tentativa = 0; tentativa < 5 && toggleIsOn() != wanted; tentativa++) {
-            WebUI.delay(1)
+        for (int tentativa = 0; tentativa < Suporte.ESPERA * 4 && toggleIsOn() != wanted; tentativa++) {
+            Thread.sleep(250)
+        }
+        if (toggleIsOn() != wanted) {
+            Suporte.falhar('The personal filters toggle did not turn ' + state + '.')
         }
     }
 
