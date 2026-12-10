@@ -1,10 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
-// Campo de categoria com lista de escolha.
-// Carregar em qualquer parte do campo abre a lista (não só na seta); escrever filtra;
-// setas + Enter escolhem; Escape ou clicar fora fecham. Continua a aceitar texto livre.
-defineOptions({ inheritAttrs: false }) // data-testid, etc. vão para o <input>
+defineOptions({ inheritAttrs: false })
 
 const model = defineModel({ type: String, default: '' })
 const props = defineProps({
@@ -15,7 +12,7 @@ const props = defineProps({
 })
 
 const aberto = ref(false)
-const filtrar = ref(false) // só filtra depois de o utilizador escrever
+const filtrar = ref(false)
 const ativo = ref(-1)
 const raiz = ref(null)
 const campo = ref(null)
@@ -23,7 +20,6 @@ const lista = ref(null)
 const listId = `category-list-${Math.random().toString(36).slice(2, 8)}`
 let focoPorCodigo = false
 
-// Devolve o foco ao campo sem voltar a abrir a lista
 function focarSemAbrir() {
   focoPorCodigo = true
   campo.value?.focus()
@@ -70,8 +66,11 @@ function escolher(opcao) {
 }
 
 function aoEscrever(evento) {
-  model.value = evento.target.value
-  // Só abre se o campo tiver o foco (o valor também pode ser mudado por código)
+  const limpo = evento.target.value.replace(/[^\p{L}\s]/gu, '')
+  if (evento.target.value !== limpo) {
+    evento.target.value = limpo
+  }
+  model.value = limpo
   if (document.activeElement !== campo.value) return
   if (!aberto.value) abrir()
   filtrar.value = true
@@ -94,7 +93,6 @@ function aoTeclar(evento) {
     evento.preventDefault()
     mover(-1)
   } else if (evento.key === 'Enter' && aberto.value && ativo.value >= 0 && visiveis.value[ativo.value]) {
-    // Enter escolhe a opção destacada em vez de submeter o formulário
     evento.preventDefault()
     escolher(visiveis.value[ativo.value])
   } else if (evento.key === 'Escape' && aberto.value) {
@@ -105,7 +103,6 @@ function aoTeclar(evento) {
   }
 }
 
-// Fecha quando o foco ou um clique vão para fora do componente
 function aoClicarFora(evento) {
   if (raiz.value && !raiz.value.contains(evento.target)) fechar()
 }

@@ -1,9 +1,6 @@
 <script setup>
 import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
 
-// O modal é desenhado diretamente no <body> (Teleport): assim fica sempre por cima
-// de tudo, mesmo quando o formulário que o abre está num cartão "sticky".
-
 const props = defineProps({
   open: Boolean,
   existing: { type: Array, default: () => [] },
@@ -21,7 +18,6 @@ function onKey(event) {
 watch(
   () => props.open,
   async (isOpen) => {
-    // Enquanto está aberto: Escape fecha e a página por trás não faz scroll
     if (!isOpen) {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
@@ -50,6 +46,10 @@ function save() {
   const value = name.value.trim()
   if (!value) {
     error.value = 'Escreve o nome da categoria.'
+    return
+  }
+  if (!/^[\p{L}\s]+$/u.test(value)) {
+    error.value = 'O nome da categoria só pode conter letras.'
     return
   }
   if (props.existing.some((c) => c.toLowerCase() === value.toLowerCase())) {
