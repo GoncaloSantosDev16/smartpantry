@@ -43,7 +43,13 @@ export function validateItem(item) {
     errors.name = 'O nome só pode conter letras.'
   }
 
-  if (!item.category) errors.category = 'Escolhe uma categoria.'
+  const trimmedCategory = String(item.category ?? '').trim()
+  if (!trimmedCategory) {
+    errors.category = 'Escolhe uma categoria.'
+  } else if (!/^[\p{L}\s]+$/u.test(trimmedCategory)) {
+    errors.category = 'A categoria só pode conter letras.'
+  }
+
   const q = Number(item.quantity)
   if (!Number.isFinite(q) || q <= 0) errors.quantity = 'A quantidade deve ser maior que 0.'
   else if (item.unit === 'un' && !Number.isInteger(q)) errors.quantity = 'Em unidades, usa números inteiros.'
