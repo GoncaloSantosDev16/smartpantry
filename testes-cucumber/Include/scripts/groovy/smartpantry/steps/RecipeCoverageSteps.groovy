@@ -55,11 +55,11 @@ public class RecipeCoverageSteps {
             pedido.onerror = function () { window.__despensaPronta = true }
         ''', [JsonOutput.toJson(itens)])
 
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             if (WebUI.executeJavaScript('return window.__despensaPronta === true', null)) {
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
         KeywordUtil.markFailedAndStop('Não foi possível preparar a despensa no IndexedDB.')
     }
@@ -105,14 +105,14 @@ public class RecipeCoverageSteps {
     public void procurarReceitas() {
         WebUI.navigateToUrl(Suporte.BASE_URL)
         WebUI.waitForElementClickable(Suporte.porTestId('recipes-link'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('recipes-link'))
+        Suporte.clicar(Suporte.porTestId('recipes-link'))
         WebUI.waitForElementPresent(Suporte.porTestId('recipes-view'), Suporte.ESPERA)
 
         WebUI.executeJavaScript('window.__SMARTPANTRY_SPOONACULAR_MOCK__ = JSON.parse(arguments[0])',
             [JsonOutput.toJson(mockPendente ?: [data: [results: []]])])
 
         WebUI.waitForElementClickable(Suporte.porTestId('recipes-search'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('recipes-search'))
+        Suporte.clicar(Suporte.porTestId('recipes-search'))
         WebUI.waitForElementNotPresent(Suporte.porTestId('genai-loading'), Suporte.ESPERA)
         WebUI.waitForElementVisible(Suporte.porTestId('recipes-grid'), Suporte.ESPERA)
     }
@@ -137,9 +137,9 @@ public class RecipeCoverageSteps {
     public void receitaMostraTexto(String titulo, String texto) {
         TestObject alvo = dentroDoCartao(titulo, "[data-testid='recipe-coverage-text']")
         WebUI.waitForElementVisible(alvo, Suporte.ESPERA)
-        String atual = WebUI.getText(alvo).trim()
+        String atual = Suporte.texto(alvo).trim()
         if (atual != texto) {
-            KeywordUtil.markFailed("Esperava '" + texto + "' em '" + titulo + "' e vi '" + atual + "'.")
+            Suporte.falhar("Esperava '" + texto + "' em '" + titulo + "' e vi '" + atual + "'.")
         }
     }
 
@@ -160,7 +160,7 @@ public class RecipeCoverageSteps {
         ''', null)
         List esperado = [primeira, segunda, terceira]
         if (titulos != esperado) {
-            KeywordUtil.markFailed("Ordem esperada " + esperado + " mas vi " + titulos + ".")
+            Suporte.falhar("Ordem esperada " + esperado + " mas vi " + titulos + ".")
         }
     }
 }

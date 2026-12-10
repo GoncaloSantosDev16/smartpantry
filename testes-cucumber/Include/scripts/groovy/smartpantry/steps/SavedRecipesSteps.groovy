@@ -69,18 +69,18 @@ public class SavedRecipesSteps {
             pedido.onerror = function () { window.__semeadura = 'erro' }
         ''', [JsonOutput.toJson(receita)])
 
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             Object estado = WebUI.executeJavaScript('return window.__semeadura', null)
             if (estado == true) {
                 return
             }
             if ('erro'.equals(estado)) {
-                KeywordUtil.markFailed('Could not seed the recipe "' + titulo + '" into IndexedDB.')
+                Suporte.falhar('Could not seed the recipe "' + titulo + '" into IndexedDB.')
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
-        KeywordUtil.markFailed('Timed out while seeding the recipe "' + titulo + '".')
+        Suporte.falhar('Timed out while seeding the recipe "' + titulo + '".')
     }
 
     // ----------------------------------------------------------------- Given
@@ -105,7 +105,7 @@ public class SavedRecipesSteps {
 
     @When("^I open the saved recipe \"([^\"]*)\"\$")
     public void iOpenTheSavedRecipe(String titulo) {
-        WebUI.click(cartaoDaReceita(titulo))
+        Suporte.clicar(cartaoDaReceita(titulo))
     }
 
     @When("^the device goes offline\$")
@@ -129,14 +129,14 @@ public class SavedRecipesSteps {
     @Then("^I see (\\d+) saved recipes?\$")
     public void iSeeSavedRecipes(int esperado) {
         int encontrado = -1
-        for (int tentativa = 0; tentativa < Suporte.ESPERA; tentativa++) {
+        for (int tentativa = 0; tentativa < Suporte.ESPERA * 4; tentativa++) {
             encontrado = contarCartoes()
             if (encontrado == esperado) {
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
-        KeywordUtil.markFailed('Expected ' + esperado + ' saved recipe(s) but found ' + encontrado + '.')
+        Suporte.falhar('Expected ' + esperado + ' saved recipe(s) but found ' + encontrado + '.')
     }
 
     @Then("^I see the saved recipe \"([^\"]*)\"\$")
@@ -158,6 +158,8 @@ public class SavedRecipesSteps {
 
     @Then("^I do not see the offline banner\$")
     public void iDoNotSeeTheOfflineBanner() {
-        WebUI.waitForElementNotPresent(Suporte.porTestId('offline-banner'), Suporte.ESPERA)
+        if (!WebUI.waitForElementNotPresent(Suporte.porTestId('offline-banner'), Suporte.ESPERA)) {
+            Suporte.falhar('The offline banner is still shown.')
+        }
     }
 }
