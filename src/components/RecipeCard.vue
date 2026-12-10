@@ -65,7 +65,7 @@ const coverageTone = computed(() => {
     :data-matched="card.matched"
     :data-total="card.ingredients.length"
     :data-percent="card.percent"
-    class="flex flex-col overflow-hidden rounded-[1.25rem] border border-gray-200 bg-surface shadow-[var(--shadow-card)]"
+    class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
   >
     <img
       v-if="card.image"
@@ -77,7 +77,7 @@ const coverageTone = computed(() => {
 
     <div class="flex flex-1 flex-col gap-3 p-4">
       <h3
-        class="m-0 text-lg font-bold leading-snug text-gray-900"
+        class="m-0 text-lg font-bold text-gray-800"
         data-testid="recipe-title"
       >
         {{ card.title }}
@@ -87,7 +87,7 @@ const coverageTone = computed(() => {
       <div class="flex flex-col gap-1.5">
         <div class="flex items-center justify-between text-sm">
           <span data-testid="recipe-coverage-text" class="font-semibold" :class="coverageTone.text">{{ card.coverageText }}</span>
-          <span class="tabular text-xs font-medium text-gray-500">{{ card.matched }}/{{ card.ingredients.length }}</span>
+          <span class="text-xs text-gray-500">{{ card.matched }}/{{ card.ingredients.length }}</span>
         </div>
         <div
           data-testid="recipe-coverage-bar"
@@ -105,11 +105,11 @@ const coverageTone = computed(() => {
       <div class="flex flex-wrap gap-2 text-xs font-medium text-gray-600">
         <span
           v-if="card.totalMinutes !== null"
-          class="rounded-md bg-gray-100 px-2 py-1"
-          >{{ card.totalMinutes }} min</span
+          class="rounded-full bg-slate-100 px-2 py-1"
+          >⏱ {{ card.totalMinutes }} min</span
         >
-        <span v-if="card.servings" class="rounded-md bg-gray-100 px-2 py-1"
-          >{{ card.servings }} doses</span
+        <span v-if="card.servings" class="rounded-full bg-slate-100 px-2 py-1"
+          >🍽 {{ card.servings }} doses</span
         >
       </div>
 
@@ -123,14 +123,14 @@ const coverageTone = computed(() => {
           class="flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
           :class="
             ingredient.inPantry
-              ? 'border-green-200 bg-green-50 text-green-800'
-              : 'border-dashed border-gray-300 text-gray-500'
+              ? 'border-green-200 bg-green-50 text-green-700'
+              : 'border-gray-200 text-gray-400'
           "
           :title="
             ingredient.inPantry ? 'Tens na despensa' : 'Falta na despensa'
           "
         >
-          <svg v-if="ingredient.inPantry" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          <span v-if="ingredient.inPantry">✓</span>
           <!-- SCRUM-128: o "+" manda o ingrediente diretamente para a despensa. -->
           <button
             v-else
@@ -138,14 +138,14 @@ const coverageTone = computed(() => {
             data-testid="recipe-ingredient-to-pantry"
             :aria-label="`Adicionar ${ingredient.name} à despensa`"
             title="Adicionar à despensa"
-            class="-ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-green-600 text-sm font-bold leading-none text-white hover:bg-green-500 active:scale-90"
+            class="-ml-1 flex h-5 w-5 items-center justify-center rounded-full font-bold text-[#42b883] hover:bg-green-50 active:scale-90"
             @click="emit('add-to-pantry', ingredient)"
           >
             +
           </button>
           {{ ingredient.name }}
           <span v-if="ingredient.amount" class="opacity-70"
-            >{{ ingredient.amount }}</span
+            >· {{ ingredient.amount }}</span
           >
         </li>
       </ul>
@@ -158,16 +158,15 @@ const coverageTone = computed(() => {
           :data-count="toAdd.length"
           :title="toAddNames"
           :disabled="sending"
-          class="flex items-center justify-center gap-2 rounded-xl border border-green-600/40 bg-surface px-3 py-2.5 text-sm font-semibold text-green-700 transition-colors hover:bg-green-50 active:scale-[0.98] disabled:opacity-50"
+          class="rounded-xl border border-[#42b883] px-3 py-2 text-sm font-semibold text-[#42b883] active:scale-95 disabled:opacity-50"
           @click="addMissing"
         >
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20 8H6.4" /><circle cx="9.5" cy="19.5" r="1.2" /><circle cx="16.5" cy="19.5" r="1.2" /></svg>
-          Adicionar {{ toAdd.length }} à lista de compras
+          🛒 Adicionar {{ toAdd.length }} à lista de compras
         </button>
         <p
           v-else
           data-testid="recipe-missing-on-list"
-          class="m-0 rounded-xl bg-green-50 px-3 py-2.5 text-center text-sm font-semibold text-green-800"
+          class="m-0 rounded-xl bg-green-50 px-3 py-2 text-center text-sm font-semibold text-green-700"
         >
           ✓ Na lista de compras
         </p>
@@ -185,7 +184,7 @@ const coverageTone = computed(() => {
       <p
         v-if="saved"
         data-testid="recipe-saved"
-        class="m-0 rounded-xl bg-green-50 px-3 py-2.5 text-center text-sm font-semibold text-green-800"
+        class="m-0 rounded-xl bg-green-50 px-3 py-2 text-center text-sm font-semibold text-green-700"
       >
         ✓ Guardada nas receitas
       </p>
@@ -194,20 +193,20 @@ const coverageTone = computed(() => {
         type="button"
         data-testid="recipe-save"
         :disabled="saving"
-        class="btn-primary h-11 text-sm"
+        class="rounded-xl bg-[#42b883] px-3 py-2 text-sm font-semibold text-white active:scale-95 disabled:opacity-50"
         @click="emit('save', card)"
       >
-        {{ saving ? "A guardar…" : "Guardar receita" }}
+        {{ saving ? "A guardar…" : "📖 Guardar receita" }}
       </button>
 
       <details v-if="card.steps.length" class="mt-auto text-sm">
         <summary
-          class="cursor-pointer font-semibold text-green-700"
+          class="cursor-pointer font-semibold text-[#42b883]"
           data-testid="recipe-steps-toggle"
         >
           Ver passos ({{ card.steps.length }})
         </summary>
-        <ol class="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-gray-700 marker:font-semibold marker:text-gray-400">
+        <ol class="mt-2 flex flex-col gap-1.5 pl-5">
           <li v-for="(step, index) in card.steps" :key="index">
             {{ step.text }}
           </li>

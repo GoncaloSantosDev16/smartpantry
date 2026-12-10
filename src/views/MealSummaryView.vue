@@ -144,49 +144,46 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl px-4 pt-5 sm:px-6 md:pt-8" data-testid="meal-summary">
+  <div class="mx-auto max-w-3xl px-4 py-6" data-testid="meal-summary">
     <button
       v-if="status !== 'done' && status !== 'skipped'"
       type="button"
-      class="back-link mb-5"
+      class="mb-4 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-gray-500 hover:text-gray-800"
       data-testid="meal-summary-back"
       @click="goBack"
     >
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-      Voltar à receita
+      ← Voltar à receita
     </button>
 
     <p v-if="status === 'loading'" class="text-gray-500">A preparar o resumo…</p>
 
     <div v-else-if="status === 'not-found'" class="card text-center" data-testid="meal-summary-not-found">
-      <p class="mt-0 text-gray-600">Receita não encontrada.</p>
-      <RouterLink to="/" class="font-semibold text-green-700">Voltar ao início</RouterLink>
+      <p class="mt-0">Receita não encontrada.</p>
+      <RouterLink to="/" class="font-semibold text-[#33a06f]">Voltar ao início</RouterLink>
     </div>
 
-    <div v-else-if="status === 'done'" class="card flex flex-col items-center gap-3 py-10 text-center" data-testid="meal-summary-done" role="status">
-      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700" aria-hidden="true">
-        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-      </span>
-      <h1 class="page-title mt-2">Despensa atualizada</h1>
+    <div v-else-if="status === 'done'" class="card flex flex-col items-center gap-3 text-center" data-testid="meal-summary-done" role="status">
+      <p class="m-0 text-4xl">✅</p>
+      <h1 class="m-0 text-2xl font-extrabold text-gray-800">Despensa atualizada</h1>
       <p class="m-0 text-gray-500">Descontámos os ingredientes que usaste em «{{ recipe.title }}».</p>
-      <p v-if="savedNow" class="m-0 font-semibold text-green-700" data-testid="meal-summary-saved">
+      <p v-if="savedNow" class="m-0 font-semibold text-[#33a06f]" data-testid="meal-summary-saved">
         ✓ Receita guardada nas receitas guardadas
       </p>
       <p v-if="timesCooked !== null" class="m-0 text-sm text-gray-500" data-testid="meal-summary-times">
         {{ timesCooked === 1 ? 'Cozinhaste esta receita 1 vez.' : `Cozinhaste esta receita ${timesCooked} vezes.` }}
       </p>
-      <ul v-if="changes.length" class="m-0 my-3 flex w-full list-none flex-col gap-1.5 p-0 text-left text-sm" data-testid="stock-changes">
+      <ul v-if="changes.length" class="m-0 flex w-full list-none flex-col gap-1 p-0 text-left text-sm" data-testid="stock-changes">
         <li
           v-for="change in changes"
           :key="change.name + change.unit"
-          class="flex justify-between gap-2 rounded-xl bg-gray-50 px-4 py-2.5"
+          class="flex justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2"
           data-testid="stock-change"
           :data-name="change.name"
           :data-removed="String(change.removed)"
         >
           <span class="font-semibold text-gray-800">{{ change.name }}</span>
-          <span v-if="change.removed" class="font-medium text-red-600">acabou, removido</span>
-          <span v-else class="tabular text-gray-600">
+          <span v-if="change.removed" class="font-medium text-red-500">acabou · removido</span>
+          <span v-else class="text-gray-600">
             {{ formatAmount(change.before) }} → <strong>{{ formatAmount(change.after) }}</strong> {{ change.unit }}
           </span>
         </li>
@@ -194,21 +191,19 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
       <RouterLink
         v-if="recipe.id !== undefined"
         :to="{ name: 'recipe-detail', params: { id: recipe.id } }"
-        class="font-semibold text-green-700"
+        class="font-semibold text-[#33a06f]"
         data-testid="meal-summary-open-recipe"
       >
         Ver receita guardada
       </RouterLink>
-      <RouterLink to="/" class="btn-primary mt-1 no-underline" data-testid="meal-summary-home">Ver despensa</RouterLink>
+      <RouterLink to="/" class="btn-primary no-underline" data-testid="meal-summary-home">Ver despensa</RouterLink>
     </div>
 
-    <div v-else-if="status === 'skipped'" class="card flex flex-col items-center gap-3 py-10 text-center" data-testid="meal-summary-skipped" role="status">
-      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-800" aria-hidden="true">
-        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5h16v5.5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" /><path d="M2.5 10.5h19" /><path d="M9 7c0-1.2 1-1.6 1-2.8M14 7c0-1.2 1-1.6 1-2.8" /></svg>
-      </span>
-      <h1 class="page-title mt-2">Bom apetite!</h1>
+    <div v-else-if="status === 'skipped'" class="card flex flex-col items-center gap-3 text-center" data-testid="meal-summary-skipped" role="status">
+      <p class="m-0 text-4xl">🍽️</p>
+      <h1 class="m-0 text-2xl font-extrabold text-gray-800">Bom apetite!</h1>
       <p class="m-0 text-gray-500">A despensa não foi alterada.</p>
-      <p v-if="savedNow" class="m-0 font-semibold text-green-700" data-testid="meal-summary-saved">
+      <p v-if="savedNow" class="m-0 font-semibold text-[#33a06f]" data-testid="meal-summary-saved">
         ✓ Receita guardada nas receitas guardadas
       </p>
       <p v-if="timesCooked !== null" class="m-0 text-sm text-gray-500" data-testid="meal-summary-times">
@@ -217,31 +212,31 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
       <RouterLink
         v-if="recipe.id !== undefined"
         :to="{ name: 'recipe-detail', params: { id: recipe.id } }"
-        class="font-semibold text-green-700"
+        class="font-semibold text-[#33a06f]"
         data-testid="meal-summary-open-recipe"
       >
         Ver receita guardada
       </RouterLink>
-      <RouterLink to="/" class="btn-primary mt-1 no-underline" data-testid="meal-summary-home">Ver despensa</RouterLink>
+      <RouterLink to="/" class="btn-primary no-underline" data-testid="meal-summary-home">Ver despensa</RouterLink>
     </div>
 
     <article v-else class="card flex flex-col gap-6">
-      <header class="flex flex-col gap-2">
-        <p class="m-0 text-sm font-semibold text-green-700">Refeição concluída</p>
-        <h1 class="m-0 font-display text-[1.75rem] font-bold leading-tight tracking-[-0.03em] text-gray-900 sm:text-3xl" data-testid="meal-summary-title">{{ recipe.title }}</h1>
-        <p class="m-0 text-gray-600">Confirma ou ajusta o que gastaste. Vamos descontar da despensa.</p>
+      <header class="flex flex-col gap-1">
+        <p class="m-0 text-sm font-semibold uppercase tracking-wide text-[#33a06f]">Refeição concluída</p>
+        <h1 class="m-0 text-2xl font-extrabold text-gray-800" data-testid="meal-summary-title">{{ recipe.title }}</h1>
+        <p class="m-0 text-gray-500">Confirma ou ajusta o que gastaste. Vamos descontar da despensa.</p>
       </header>
 
-      <p v-if="lines.length === 0" class="m-0 rounded-xl bg-gray-50 px-4 py-3 text-gray-500" data-testid="meal-summary-empty">
+      <p v-if="lines.length === 0" class="m-0 rounded-lg bg-slate-50 px-3 py-3 text-gray-500" data-testid="meal-summary-empty">
         Nenhum ingrediente desta receita está na despensa.
       </p>
 
-      <ul v-else class="m-0 flex list-none flex-col gap-2 p-0">
+      <ul v-else class="m-0 flex list-none flex-col gap-3 p-0">
         <li
           v-for="line in lines"
           :key="line.key"
-          class="flex flex-col gap-2 rounded-2xl border px-4 py-3 transition-colors"
-          :class="line.included ? 'border-gray-200 bg-surface' : 'border-dashed border-gray-300 bg-gray-50 opacity-60'"
+          class="flex flex-col gap-2 rounded-xl border px-3 py-3 transition-colors"
+          :class="line.included ? 'border-slate-200 bg-white' : 'border-dashed border-slate-200 bg-slate-50 opacity-60'"
           data-testid="consumed-item"
           :data-name="line.name"
           :data-included="String(line.included)"
@@ -251,12 +246,12 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
               :id="`used-${line.key}`"
               v-model="line.included"
               type="checkbox"
-              class="!h-5 !w-5 shrink-0 cursor-pointer"
+              class="h-5 w-5 shrink-0 cursor-pointer accent-[#33a06f]"
               data-testid="consumed-item-toggle"
               :aria-label="`Usei ${line.name}`"
             />
             <label :for="`used-${line.key}`" class="flex min-w-0 flex-1 cursor-pointer flex-col">
-              <span class="font-semibold text-gray-900" data-testid="consumed-item-name">{{ line.name }}</span>
+              <span class="font-semibold text-gray-800" data-testid="consumed-item-name">{{ line.name }}</span>
               <span class="text-xs text-gray-500" data-testid="consumed-item-recipe">
                 Receita: {{ recipeHint(line) }}
               </span>
@@ -266,7 +261,7 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
                 v-model="line.quantity"
                 type="text"
                 inputmode="decimal"
-                class="tabular w-20 px-2! py-1.5! text-right"
+                class="w-20 px-2! py-1.5! text-right"
                 :class="{ 'has-error': errors[line.key] }"
                 :disabled="!line.included"
                 data-testid="consumed-item-qty"
@@ -280,7 +275,7 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
             <span class="text-gray-500" data-testid="consumed-item-available">
               Na despensa: {{ formatAmount(line.available) }} {{ line.unit }}
             </span>
-            <span v-if="errors[line.key]" class="font-medium text-red-600" role="alert" data-testid="consumed-item-error">
+            <span v-if="errors[line.key]" class="font-medium text-red-500" role="alert" data-testid="consumed-item-error">
               {{ errors[line.key] }}
             </span>
           </div>
@@ -288,12 +283,12 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
       </ul>
 
       <section v-if="notInPantry.length" data-testid="not-in-pantry">
-        <h2 class="mb-2 mt-0 font-sans text-sm font-semibold tracking-normal text-gray-600">Não estavam na despensa</h2>
+        <h2 class="mt-0 mb-2 text-sm font-bold text-gray-600">Não estavam na despensa</h2>
         <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
           <li
             v-for="(ingredient, index) in notInPantry"
             :key="index"
-            class="rounded-lg border border-dashed border-gray-300 px-3 py-1 text-sm text-gray-500"
+            class="rounded-full bg-slate-100 px-3 py-1 text-sm text-gray-500"
             data-testid="not-in-pantry-item"
             :data-name="ingredient.name"
           >
@@ -302,23 +297,23 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
         </ul>
       </section>
 
-      <footer class="flex flex-col gap-2 border-t border-gray-100 pt-5">
+      <footer class="flex flex-col gap-2">
         <label
           v-if="isUnsaved"
-          class="mb-2 flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700"
+          class="flex cursor-pointer items-center gap-3 rounded-lg bg-slate-50 px-3 py-3 text-sm text-gray-700"
           data-testid="save-on-finish-option"
         >
           <input
             v-model="saveOnFinish"
             type="checkbox"
-            class="!h-5 !w-5 shrink-0 cursor-pointer"
+            class="h-5 w-5 shrink-0 cursor-pointer accent-[#33a06f]"
             data-testid="save-on-finish"
           />
           Guardar esta receita nas receitas guardadas
         </label>
         <button
           type="button"
-          class="btn-primary"
+          class="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
           data-testid="meal-summary-confirm"
           :disabled="!canConfirm"
           @click="confirm"
@@ -327,14 +322,14 @@ const recipeHint = (line) => line.recipeIngredients.map((i) => [formatQuantity(i
         </button>
         <button
           type="button"
-          class="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
+          class="cursor-pointer rounded-[10px] border-2 border-slate-200 bg-white px-4 py-3 font-semibold text-gray-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           data-testid="meal-summary-skip"
           :disabled="saving"
           @click="skip"
         >
-          Saltar, sem mexer na despensa
+          Saltar — não mexer na despensa
         </button>
-        <p v-if="saveError" class="m-0 text-sm font-medium text-red-600" role="alert" data-testid="meal-summary-error">
+        <p v-if="saveError" class="m-0 text-sm font-medium text-red-500" role="alert" data-testid="meal-summary-error">
           {{ saveError }}
         </p>
       </footer>

@@ -1,11 +1,8 @@
 <template>
-  <div class="flex w-full flex-col items-center gap-4 p-1 text-center">
-    <div>
-      <h2 class="m-0 text-lg font-bold text-gray-900">Ler código de barras</h2>
-      <p class="m-0 mt-1 text-sm text-gray-500">Aponta a câmara para o código do produto.</p>
-    </div>
+  <div class="flex flex-col items-center p-5 w-full">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">Leitor de Código de Barras</h2>
 
-    <div class="w-full max-w-md overflow-hidden rounded-2xl bg-gray-950 shadow-[var(--shadow-float)]" v-show="isScanning">
+    <div class="w-full max-w-md mb-5 rounded-lg overflow-hidden bg-black shadow-lg" v-show="isScanning">
       <video ref="video" class="w-full block" autoplay playsinline muted></video>
     </div>
 
@@ -13,7 +10,7 @@
       <button 
         @click="startScanner" 
         v-if="!isScanning"
-        class="btn-primary"
+        class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-6 rounded-lg transition-colors shadow"
       >
         Iniciar Câmara
       </button>
@@ -21,19 +18,19 @@
       <button 
         @click="stopScanner" 
         v-if="isScanning"
-        class="btn-secondary"
+        class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors shadow"
       >
         Parar Câmara
       </button>
     </div>
 
-    <div v-if="scanResult" class="w-full max-w-md rounded-2xl border border-green-200 bg-surface p-4 text-center">
-      <h3 class="m-0 mb-1 text-sm font-semibold text-green-800">Código lido</h3>
-      <p class="tabular m-0 text-lg font-semibold tracking-wider text-gray-900">{{ scanResult }}</p>
+    <div v-if="scanResult" class="mt-5 p-4 bg-green-50 border-2 border-green-500 rounded-lg w-full max-w-md text-center shadow-sm">
+      <h3 class="text-lg font-bold text-green-800 mb-1">Produto Encontrado:</h3>
+      <p class="text-green-900 font-mono text-lg">{{ scanResult }}</p>
     </div>
 
-    <div v-if="erro" class="w-full max-w-md rounded-2xl border border-red-200 bg-red-50 p-4 text-center" role="alert" data-testid="erro-camara">
-      <h3 class="m-0 mb-2 text-base font-bold text-red-800">{{ erro.titulo }}</h3>
+    <div v-if="erro" class="mt-5 p-4 bg-red-50 border-2 border-red-500 rounded-lg w-full max-w-md text-center shadow-sm" role="alert" data-testid="erro-camara">
+      <h3 class="text-lg font-bold text-red-800 mb-2">{{ erro.titulo }}</h3>
       <p class="text-red-700 mb-1">{{ erro.mensagem }}</p>
       <p class="text-sm text-red-600 opacity-90 mb-4">{{ erro.comoResolver }}</p>
       
@@ -41,7 +38,7 @@
         v-if="erro.podeTentarDeNovo"
         @click="startScanner"
         data-testid="tentar-de-novo"
-        class="h-10 rounded-xl bg-red-600 px-4 font-semibold text-white transition-colors hover:bg-red-500"
+        class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded transition-colors"
       >
         Tentar novamente
       </button>
