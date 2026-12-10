@@ -42,10 +42,10 @@ export const useShoppingListStore = defineStore("shoppingList", {
       const nome = (name ?? "").trim();
       const qtd = Number(quantity);
       if (!nome) throw new Error("O nome é obrigatório.");
+      if (!/^[\p{L}\s]+$/u.test(nome)) throw new Error("O nome só pode conter letras.");
       if (!Number.isFinite(qtd) || qtd <= 0) throw new Error("A quantidade tem de ser maior que 0.");
       if (unit === "un" && !Number.isInteger(qtd)) throw new Error("Em unidades a quantidade tem de ser um número inteiro.");
 
-      // Item igual ainda por comprar: soma a quantidade em vez de duplicar.
       const existente = this.items.find(
         (i) => !i.checked && i.unit === unit && normalizar(i.name) === normalizar(nome),
       );
@@ -82,8 +82,6 @@ export const useShoppingListStore = defineStore("shoppingList", {
       this.items = this.items.filter((i) => i.id !== id);
     },
 
-    // US-25 / SCRUM-169 — Cria os itens na despensa e tira-os da lista, numa só
-    // transação: ou passa tudo, ou nada. Devolve os itens criados na despensa.
     async transferToPantry(lines = []) {
       const { pantryItems, shoppingIds } = planTransfer(lines);
       if (pantryItems.length === 0) return [];
