@@ -72,14 +72,12 @@ public class SousChefSteps {
         // Recarrega o dashboard para garantir que a despensa preparada já foi lida.
         WebUI.navigateToUrl(Suporte.BASE_URL)
         WebUI.waitForElementClickable(Suporte.porTestId('sous-chef-link'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('sous-chef-link'))
+        WebUI.click(Suporte.porTestId('sous-chef-link'))
         WebUI.waitForElementPresent(Suporte.porTestId('sous-chef-view'), Suporte.ESPERA)
         WebUI.waitForElementNotPresent(Suporte.porTestId('sous-chef-loading-pantry'), Suporte.ESPERA)
 
-        // Mock deste ficheiro ou de outro (ex.: StructuredRecipeSteps), aplicado depois da navegação.
-        Map mock = mockPendente ?: Suporte.mockIAPendente
-        if (mock != null) {
-            aplicarMock(mock)
+        if (mockPendente != null) {
+            aplicarMock(mockPendente)
         }
     }
 
@@ -87,13 +85,13 @@ public class SousChefSteps {
     public void escolherSobra(String nome) {
         TestObject caixa = linhaDaSobra(nome, "//input[@type='checkbox']")
         WebUI.waitForElementClickable(caixa, Suporte.ESPERA)
-        Suporte.clicar(caixa)
+        WebUI.click(caixa)
     }
 
     @When("^I generate the recipe\$")
     public void gerarReceita() {
         WebUI.waitForElementClickable(Suporte.porTestId('sous-chef-generate'), Suporte.ESPERA)
-        Suporte.clicar(Suporte.porTestId('sous-chef-generate'))
+        WebUI.click(Suporte.porTestId('sous-chef-generate'))
         WebUI.waitForElementNotPresent(Suporte.porTestId('genai-loading'), Suporte.ESPERA)
     }
 
@@ -113,10 +111,10 @@ public class SousChefSteps {
     public void pedidoComSobras(String a, String b, String excluida) {
         String prompt = pedidoFeito()
         if (!prompt.contains('- ' + a) || !prompt.contains('- ' + b)) {
-            Suporte.falhar('The AI request should include "' + a + '" and "' + b + '" but it was: ' + prompt)
+            KeywordUtil.markFailed('The AI request should include "' + a + '" and "' + b + '" but it was: ' + prompt)
         }
         if (prompt.contains(excluida)) {
-            Suporte.falhar('The AI request should not include "' + excluida + '" but it was: ' + prompt)
+            KeywordUtil.markFailed('The AI request should not include "' + excluida + '" but it was: ' + prompt)
         }
     }
 
@@ -131,9 +129,9 @@ public class SousChefSteps {
     @Then("^I see the Sous-Chef error \"([^\"]*)\"\$")
     public void erroDoSousChef(String texto) {
         WebUI.waitForElementPresent(Suporte.porTestId('genai-error'), Suporte.ESPERA)
-        String mensagem = Suporte.texto(Suporte.porTestId('genai-error'))
+        String mensagem = WebUI.getText(Suporte.porTestId('genai-error'))
         if (!mensagem.contains(texto)) {
-            Suporte.falhar('Expected the error to contain "' + texto + '" but it was: ' + mensagem)
+            KeywordUtil.markFailed('Expected the error to contain "' + texto + '" but it was: ' + mensagem)
         }
     }
 

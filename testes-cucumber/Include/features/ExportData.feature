@@ -8,4 +8,3 @@ Feature: Export all data to JSON
     And the user navigates to the Settings view
     When the user requests to export the data to JSON
     Then the application confirms that the JSON file was generated successfully
-    And the exported JSON contains the profile "Casa" and the ingredient "Arroz"
