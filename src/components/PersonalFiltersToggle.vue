@@ -37,11 +37,11 @@ function alternar() {
 </script>
 
 <template>
-  <section class="card mb-6" data-testid="personal-filters">
+  <section class="card" data-testid="personal-filters">
     <div class="flex items-center justify-between gap-4">
       <div>
-        <h2 class="m-0 text-lg font-bold">🛡️ Filtros pessoais</h2>
-        <p class="m-0 text-sm text-gray-500">
+        <h2 class="m-0 text-lg font-bold text-gray-900">Filtros pessoais</h2>
+        <p class="m-0 mt-1 text-sm text-gray-500">
           Aplica as restrições do perfil ativo às receitas.
         </p>
       </div>
@@ -53,12 +53,12 @@ function alternar() {
         aria-label="Filtros pessoais"
         data-testid="personal-filters-toggle"
         class="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-        :class="ligado ? 'bg-[#42b883]' : 'bg-gray-300'"
+        :class="ligado ? 'bg-green-600' : 'bg-gray-300'"
         @click="alternar"
       >
         <span
           aria-hidden="true"
-          class="absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow transition-transform"
+          class="absolute top-1 left-1 h-5 w-5 rounded-full bg-surface shadow transition-transform"
           :class="ligado ? 'translate-x-5' : 'translate-x-0'"
         />
       </button>
@@ -67,7 +67,7 @@ function alternar() {
     <p
       v-if="!ligado"
       data-testid="personal-filters-off"
-      class="m-0 mt-3 text-sm text-amber-700"
+      class="m-0 mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800"
     >
       Filtros desligados: as receitas não têm em conta as restrições do perfil.
     </p>
@@ -75,18 +75,18 @@ function alternar() {
     <p
       v-else-if="etiquetas.length === 0"
       data-testid="personal-restrictions-none"
-      class="m-0 mt-3 text-sm text-gray-500"
+      class="m-0 mt-4 text-sm text-gray-500"
     >
       Este perfil não tem restrições alimentares.
     </p>
 
-    <ul v-else class="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
+    <ul v-else class="m-0 mt-4 flex list-none flex-wrap gap-1.5 p-0">
       <li
         v-for="etiqueta in etiquetas"
         :key="etiqueta.valor"
         data-testid="personal-restriction"
         :data-restriction="etiqueta.valor"
-        class="rounded-full bg-green-50 px-2.5 py-1 text-sm text-green-800"
+        class="rounded-lg bg-green-50 px-2.5 py-1 text-sm font-medium text-green-800 ring-1 ring-green-200"
       >
         {{ etiqueta.texto }}
       </li>

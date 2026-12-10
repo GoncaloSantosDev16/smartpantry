@@ -79,18 +79,18 @@ function onPointerUp(event) {
 <template>
   <section
     v-if="step"
-    class="card flex flex-col gap-5"
+    class="flex flex-col gap-5 rounded-[1.75rem] bg-green-950 p-5 text-white shadow-[var(--shadow-float)] sm:p-8"
     data-testid="cooking-carousel"
     :data-step="index + 1"
     :data-total="steps.length"
   >
-    <header class="flex items-center justify-between gap-3">
-      <div class="flex flex-col">
-        <span class="text-sm font-semibold text-gray-500">{{
+    <header class="flex items-start justify-between gap-3">
+      <div class="flex min-w-0 flex-col gap-1">
+        <span class="truncate text-sm font-medium text-white/60">{{
           recipe.title
         }}</span>
         <h2
-          class="m-0 text-xl font-bold text-gray-800"
+          class="m-0 font-display text-xl font-bold tracking-tight text-white"
           data-testid="cooking-step-counter"
         >
           Passo {{ index + 1 }} de {{ steps.length }}
@@ -98,7 +98,7 @@ function onPointerUp(event) {
       </div>
       <button
         type="button"
-        class="cursor-pointer rounded-full border border-gray-200 bg-white px-3 py-1 text-sm font-semibold text-gray-500 hover:text-gray-800"
+        class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/20"
         data-testid="cooking-close"
         @click="emit('close')"
       >
@@ -106,20 +106,19 @@ function onPointerUp(event) {
       </button>
     </header>
 
-    <div
-      class="h-2 overflow-hidden rounded-full bg-slate-100"
-      aria-hidden="true"
-    >
-      <div
-        class="h-full rounded-full bg-[#42b883] transition-all"
-        :style="{ width: `${progress}%` }"
+    <div class="flex gap-1.5" aria-hidden="true">
+      <span
+        v-for="(_, i) in steps"
+        :key="i"
+        class="h-1.5 flex-1 rounded-full transition-colors duration-300"
+        :class="i <= index ? 'bg-amber-300' : 'bg-white/15'"
       />
     </div>
 
     <!-- US-20: aviso quando um temporizador chega a zero -->
     <div
       v-if="alerts.length > 0"
-      class="flex items-center justify-between gap-3 rounded-2xl bg-red-600 px-4 py-3 font-bold text-white shadow-lg"
+      class="flex items-center justify-between gap-3 rounded-2xl bg-red-500 px-4 py-3 font-bold text-white shadow-lg ring-4 ring-red-500/30"
       role="alert"
       data-testid="timer-alert"
       :data-step="alerts[0] + 1"
@@ -129,7 +128,7 @@ function onPointerUp(event) {
       >
       <button
         type="button"
-        class="cursor-pointer rounded-lg border-0 bg-white px-4 py-1 font-bold text-red-600"
+        class="h-9 rounded-xl bg-surface px-5 font-bold text-red-600 hover:bg-red-50"
         data-testid="timer-alert-ok"
         @click="dismissAlert"
       >
@@ -143,17 +142,17 @@ function onPointerUp(event) {
       class="flex flex-wrap items-center gap-2 text-sm"
       data-testid="running-timers"
     >
-      <span class="font-semibold text-gray-500">⏱ Temporizadores:</span>
+      <span class="font-semibold text-white/60">⏱ Temporizadores:</span>
       <div
         v-for="item in active"
         :key="item.index"
-        class="flex items-center overflow-hidden rounded-full border"
+        class="flex items-center overflow-hidden rounded-full"
         :class="
           item.timer.status === 'done'
-            ? 'border-red-200 bg-red-50 text-red-700'
+            ? 'bg-red-500 text-white'
             : item.timer.status === 'running'
-              ? 'border-[#42b883] bg-green-50 text-gray-800'
-              : 'border-gray-200 bg-white text-gray-500'
+              ? 'bg-amber-300 text-amber-950'
+              : 'bg-white/10 text-white/80'
         "
         data-testid="running-timer"
         :data-step="item.index + 1"
@@ -161,19 +160,19 @@ function onPointerUp(event) {
       >
         <button
           type="button"
-          class="cursor-pointer border-0 bg-transparent px-3 py-1 font-semibold text-inherit"
+          class="h-8 bg-transparent px-3 font-semibold text-inherit"
           data-testid="running-timer-go"
           @click="goToStep(item.index)"
         >
           Passo {{ item.index + 1 }} ·
-          <span class="font-mono tabular-nums">{{
+          <span class="tabular">{{
             formatClock(item.timer.remaining)
           }}</span>
         </button>
         <button
           v-if="item.timer.status !== 'done'"
           type="button"
-          class="cursor-pointer border-0 border-l border-gray-200 bg-transparent px-2 py-1 text-inherit"
+          class="h-8 border-l border-current/20 bg-transparent px-2.5 text-inherit"
           :aria-label="
             item.timer.status === 'running' ? 'Pausar' : 'Continuar'
           "
@@ -185,7 +184,7 @@ function onPointerUp(event) {
         <button
           v-else
           type="button"
-          class="cursor-pointer border-0 border-l border-red-200 bg-transparent px-2 py-1 text-inherit"
+          class="h-8 border-l border-white/30 bg-transparent px-2.5 text-inherit"
           aria-label="Repor"
           data-testid="running-timer-reset"
           @click="reset(item.index)"
@@ -196,7 +195,7 @@ function onPointerUp(event) {
     </div>
 
     <div
-      class="flex min-h-48 select-none flex-col gap-4 rounded-2xl bg-slate-50 p-5"
+      class="flex min-h-56 select-none flex-col gap-5 py-2"
       style="touch-action: pan-y"
       data-testid="cooking-step"
       @pointerdown="onPointerDown"
@@ -204,7 +203,7 @@ function onPointerUp(event) {
       @pointercancel="startX = null"
     >
       <p
-        class="m-0 text-lg leading-relaxed text-gray-800"
+        class="m-0 font-display text-2xl font-semibold leading-snug tracking-[-0.015em] text-white sm:text-[2rem]"
         data-testid="cooking-step-text"
       >
         {{ step.text }}
@@ -212,7 +211,7 @@ function onPointerUp(event) {
 
       <span
         v-if="step.timerSeconds"
-        class="self-start rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-700"
+        class="self-start rounded-full bg-amber-300/15 px-3 py-1 text-sm font-semibold text-[#f9da91] ring-1 ring-amber-300/30"
         data-testid="cooking-step-timer"
       >
         ⏱ {{ formatTimer(step.timerSeconds) }}
@@ -226,10 +225,8 @@ function onPointerUp(event) {
         @reset="reset(index)"
       />
 
-      <div>
-        <h3
-          class="m-0 mb-2 text-sm font-bold uppercase tracking-wide text-gray-500"
-        >
+      <div class="mt-auto">
+        <h3 class="m-0 mb-2.5 font-sans text-sm font-semibold tracking-normal text-white/60">
           Ingredientes deste passo
         </h3>
         <ul
@@ -239,13 +236,13 @@ function onPointerUp(event) {
           <li
             v-for="(ingredient, i) in step.ingredients"
             :key="`${i}-${ingredient.name}`"
-            class="flex gap-1 rounded-full border border-green-200 bg-white px-3 py-1 text-sm"
+            class="flex gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm text-white ring-1 ring-white/15"
             data-testid="cooking-step-ingredient"
             :data-name="ingredient.name"
           >
             <span
               v-if="formatQuantity(ingredient)"
-              class="font-semibold text-[#33a06f]"
+              class="tabular font-semibold text-[#f9da91]"
             >
               {{ formatQuantity(ingredient) }}
             </span>
@@ -254,7 +251,7 @@ function onPointerUp(event) {
         </ul>
         <p
           v-else
-          class="m-0 text-sm text-gray-500"
+          class="m-0 text-sm text-white/60"
           data-testid="cooking-step-no-ingredients"
         >
           Este passo não usa ingredientes da lista.
@@ -265,7 +262,7 @@ function onPointerUp(event) {
     <footer class="flex gap-3">
       <button
         type="button"
-        class="flex-1 cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-3 font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+        class="h-12 flex-1 rounded-2xl bg-white/10 px-4 font-semibold text-white transition-colors hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-30"
         data-testid="cooking-previous"
         :disabled="isFirst"
         @click="previous"
@@ -275,7 +272,7 @@ function onPointerUp(event) {
       <button
         v-if="!isLast"
         type="button"
-        class="btn-primary flex-1"
+        class="h-12 flex-[1.4] rounded-2xl bg-amber-300 px-4 font-bold text-amber-950 transition-colors hover:bg-[#f9da91]"
         data-testid="cooking-next"
         @click="next"
       >
@@ -285,7 +282,7 @@ function onPointerUp(event) {
       <button
         v-else
         type="button"
-        class="btn-primary flex-1"
+        class="h-12 flex-[1.4] rounded-2xl bg-amber-300 px-4 font-bold text-amber-950 transition-colors hover:bg-[#f9da91]"
         data-testid="finish-recipe"
         @click="emit('finish')"
       >

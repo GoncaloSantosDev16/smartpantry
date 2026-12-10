@@ -1,5 +1,7 @@
 package smartpantry.steps
 
+import java.time.LocalDate
+
 import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.util.KeywordUtil
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
@@ -32,9 +34,9 @@ public class PantryManagementSteps {
     }
 
     private static void verifyCreateMode() {
-        String title = WebUI.getText(Suporte.porTestId('form-title'))
+        String title = Suporte.texto(Suporte.porTestId('form-title'))
         if (!title.contains('Novo Ingrediente')) {
-            KeywordUtil.markFailed("O formulário devia estar em modo de criação, mas o título é '" + title + "'.")
+            Suporte.falhar("O formulário devia estar em modo de criação, mas o título é '" + title + "'.")
         }
         WebUI.verifyElementNotPresent(Suporte.porTestId('btn-cancel-edit'), 3)
     }
@@ -45,8 +47,10 @@ public class PantryManagementSteps {
     public void pantryHasProduct(String name) {
         waitForForm()
         Suporte.escreverCampo('input-name', name)
-        WebUI.click(Suporte.porTestId('btn-add-item'))
-        WebUI.waitForElementPresent(nameInList(name), Suporte.ESPERA)
+        // SCRUM-178: a validade é obrigatória
+        Suporte.escreverCampo('item-expiration', LocalDate.now().plusDays(30).toString())
+        Suporte.clicar(Suporte.porTestId('btn-add-item'))
+        Suporte.esperarPresente(nameInList(name))
     }
 
     // ----------------------------------------------------------------- When
@@ -68,42 +72,50 @@ public class PantryManagementSteps {
         Suporte.escreverCampo('input-quantity', quantity)
     }
 
+    // SCRUM-178: a validade é obrigatória e não pode ser anterior a hoje.
+    // Aceita "I set ..." e "set ..." (o ManualEntryFallback.feature escreve sem "I").
+    @When("^(?:I )?set the product expiry date to (-?\\d+) days? from today\$")
+    public void setExpiry(int days) {
+        Suporte.escreverCampo('item-expiration', LocalDate.now().plusDays(days).toString())
+    }
+
     @When("^I submit the product form\$")
     public void submitForm() {
-        WebUI.click(Suporte.porTestId('btn-add-item'))
+        Suporte.clicar(Suporte.porTestId('btn-add-item'))
     }
 
     @When("^I submit the product form without a name\$")
     public void submitWithoutName() {
         waitForForm()
         Suporte.escreverCampo('input-name', '')
-        WebUI.click(Suporte.porTestId('btn-add-item'))
+        Suporte.clicar(Suporte.porTestId('btn-add-item'))
     }
 
     @When("^I edit the product \"([^\"]*)\"\$")
     public void editProduct(String name) {
-        WebUI.click(itemAction(name, 'btn-edit-item'))
+        Suporte.clicar(itemAction(name, 'btn-edit-item'))
         WebUI.waitForElementPresent(Suporte.porTestId('btn-cancel-edit'), Suporte.ESPERA)
     }
 
     @When("^I cancel the edit\$")
     public void cancelEdit() {
-        WebUI.click(Suporte.porTestId('btn-cancel-edit'))
+        Suporte.clicar(Suporte.porTestId('btn-cancel-edit'))
     }
 
     // ----------------------------------------------------------------- Then
 
     @Then("^the pantry lists the product \"([^\"]*)\"\$")
     public void pantryListsProduct(String name) {
-        WebUI.waitForElementVisible(nameInList(name), Suporte.ESPERA)
+        // "Presente" e não "visível": com a lista de compras aberta, a gaveta tapa a despensa.
+        Suporte.esperarPresente(nameInList(name))
     }
 
     @Then("^the pantry lists the product \"([^\"]*)\" with quantity \"([^\"]*)\"\$")
     public void pantryListsProductWithQuantity(String name, String quantity) {
-        WebUI.waitForElementVisible(nameInList(name), Suporte.ESPERA)
-        String shown = WebUI.getText(itemAction(name, 'pantry-item-qty')).trim()
+        Suporte.esperarPresente(nameInList(name))
+        String shown = Suporte.texto(itemAction(name, 'pantry-item-qty')).trim()
         if (!shown.startsWith(quantity + ' ')) {
-            KeywordUtil.markFailed("Esperava a quantidade " + quantity + " em '" + name + "' e vi '" + shown + "'.")
+            Suporte.falhar("Esperava a quantidade " + quantity + " em '" + name + "' e vi '" + shown + "'.")
         }
     }
 
@@ -112,12 +124,34 @@ public class PantryManagementSteps {
         WebUI.verifyElementNotPresent(nameInList(name), Suporte.ESPERA)
     }
 
+    @Then("^I see an error saying the expiry date is required\$")
+    public void expiryRequiredError() {
+        String texto = Suporte.texto(Suporte.porTestId('error-expiration'))
+        if (!texto.contains('obrigatória')) {
+            Suporte.falhar("The expiry error should say it is required but says '" + texto + "'.")
+        }
+    }
+
+    @Then("^the past expiry date is rejected\$")
+    public void pastExpiryRejected() {
+        // O campo tem min = hoje: o browser bloqueia o formulário. Se o browser deixar
+        // passar, tem de ser a app a mostrar o erro. Qualquer um dos dois serve.
+        Object bloqueado = WebUI.executeJavaScript('''
+            var campo = document.querySelector("[data-testid='item-expiration']")
+            var erro = document.querySelector("[data-testid='error-expiration']")
+            return (!!campo && !campo.checkValidity()) || (!!erro && erro.textContent.indexOf('anterior') >= 0)
+        ''', null)
+        if (bloqueado != true) {
+            Suporte.falhar('A past expiry date was accepted.')
+        }
+    }
+
     @Then("^I see an error saying the product name is required\$")
     public void nameRequiredError() {
         TestObject error = Suporte.porTestId('error-name')
         WebUI.waitForElementVisible(error, Suporte.ESPERA)
-        if (!WebUI.getText(error).contains('obrigatório')) {
-            KeywordUtil.markFailed('A mensagem de erro não indica que o nome é obrigatório.')
+        if (!Suporte.texto(error).contains('obrigatório')) {
+            Suporte.falhar('A mensagem de erro não indica que o nome é obrigatório.')
         }
     }
 

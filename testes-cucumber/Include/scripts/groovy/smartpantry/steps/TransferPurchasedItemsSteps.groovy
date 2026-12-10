@@ -68,14 +68,14 @@ public class TransferPurchasedItemsSteps {
             pedido.onerror = function () { window.__listaPronta = true }
         ''', [itensJson])
 
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             if (WebUI.executeJavaScript('return window.__listaPronta === true', null)) {
                 WebUI.refresh()
                 WebUI.waitForPageLoad(Suporte.ESPERA)
                 WebUI.waitForElementVisible(Suporte.porTestId('shopping-list-button'), Suporte.ESPERA)
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
         KeywordUtil.markFailedAndStop('Could not prepare the shopping list in IndexedDB.')
     }
@@ -118,7 +118,7 @@ public class TransferPurchasedItemsSteps {
     @When("^I start transferring the bought items to the pantry\$")
     public void comecarTransferencia() {
         WebUI.waitForElementClickable(Suporte.porTestId('shopping-transfer-start'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('shopping-transfer-start'))
+        Suporte.clicar(Suporte.porTestId('shopping-transfer-start'))
         WebUI.waitForElementPresent(Suporte.porTestId('shopping-transfer'), Suporte.ESPERA)
     }
 
@@ -134,27 +134,42 @@ public class TransferPurchasedItemsSteps {
         mudarCampo(nome, 'transfer-item-qty', quantidade)
     }
 
-    @When("^for \"([^\"]*)\" I set the expiry in (\\d+) days?\$")
+    @When("^for \"([^\"]*)\" I set the expiry in (-?\\d+) days?\$")
     public void definirValidade(String nome, int dias) {
         mudarCampo(nome, 'transfer-item-expiration', LocalDate.now().plusDays(dias).toString())
     }
 
+    // SCRUM-178: a validade é obrigatória; preenche a de todas as linhas de uma vez.
+    @When("^every item in the transfer expires in (\\d+) days?\$")
+    public void todosExpiramEm(int dias) {
+        String data = LocalDate.now().plusDays(dias).toString()
+        List nomes = (List) WebUI.executeJavaScript('''
+            return Array.prototype.map.call(
+                document.querySelectorAll("[data-testid='transfer-item']"),
+                function (linha) { return linha.getAttribute('data-name') })
+        ''', null)
+        if (nomes == null || nomes.isEmpty()) {
+            Suporte.falhar('The transfer has no items.')
+        }
+        nomes.each { String nome -> mudarCampo(nome, 'transfer-item-expiration', data) }
+    }
+
     @When("^I leave \"([^\"]*)\" out of the transfer\$")
     public void deixarDeFora(String nome) {
-        WebUI.click(naLinha(nome, 'transfer-item-toggle'))
+        Suporte.clicar(naLinha(nome, 'transfer-item-toggle'))
         WebUI.verifyElementAttributeValue(Suporte.porCss(linha(nome)), 'data-included', 'false', Suporte.ESPERA)
     }
 
     @When("^I confirm the transfer\$")
     public void confirmar() {
         WebUI.waitForElementClickable(Suporte.porTestId('shopping-transfer-confirm'), Suporte.ESPERA)
-        WebUI.click(Suporte.porTestId('shopping-transfer-confirm'))
+        Suporte.clicar(Suporte.porTestId('shopping-transfer-confirm'))
         WebUI.waitForElementPresent(Suporte.porTestId('shopping-transfer-done'), Suporte.ESPERA)
     }
 
     @When("^I cancel the transfer\$")
     public void cancelar() {
-        WebUI.click(Suporte.porTestId('shopping-transfer-cancel'))
+        Suporte.clicar(Suporte.porTestId('shopping-transfer-cancel'))
         WebUI.waitForElementNotPresent(Suporte.porTestId('shopping-transfer'), Suporte.ESPERA)
     }
 
@@ -175,17 +190,18 @@ public class TransferPurchasedItemsSteps {
     public void transferenciaPropoe(String quantidade, String unidade, String nome) {
         String valor = WebUI.getAttribute(naLinha(nome, 'transfer-item-qty'), 'value')
         if (Double.parseDouble(valor) != Double.parseDouble(quantidade)) {
-            KeywordUtil.markFailed("Expected " + quantidade + " for '" + nome + "' but saw " + valor + ".")
+            Suporte.falhar("Expected " + quantidade + " for '" + nome + "' but saw " + valor + ".")
         }
         String unid = WebUI.getAttribute(naLinha(nome, 'transfer-item-unit'), 'value')
         if (unid != unidade) {
-            KeywordUtil.markFailed("Expected the unit " + unidade + " for '" + nome + "' but saw " + unid + ".")
+            Suporte.falhar("Expected the unit " + unidade + " for '" + nome + "' but saw " + unid + ".")
         }
     }
 
     @Then("^I see a transfer error on \"([^\"]*)\"\$")
     public void vejoErro(String nome) {
         WebUI.waitForElementVisible(naLinha(nome, 'transfer-item-error'), Suporte.ESPERA)
+        WebUI.verifyElementVisible(naLinha(nome, 'transfer-item-error'))
     }
 
     @Then("^I cannot confirm the transfer\$")
@@ -200,18 +216,18 @@ public class TransferPurchasedItemsSteps {
 
     @Then("^the product \"([^\"]*)\" is in the category \"([^\"]*)\"\$")
     public void produtoNaCategoria(String nome, String categoria) {
-        String texto = WebUI.getText(naDespensa(nome, 'pantry-item-category'))
+        String texto = Suporte.texto(naDespensa(nome, 'pantry-item-category'))
         if (!texto.contains(categoria)) {
-            KeywordUtil.markFailed("Expected '" + nome + "' in the category " + categoria + " but saw '" + texto + "'.")
+            Suporte.falhar("Expected '" + nome + "' in the category " + categoria + " but saw '" + texto + "'.")
         }
     }
 
     @Then("^the product \"([^\"]*)\" expires in (\\d+) days?\$")
     public void produtoExpiraEm(String nome, int dias) {
         String esperado = dias == 1 ? 'Expira amanhã' : (dias == 0 ? 'Expira hoje' : 'Expira em ' + dias + ' dias')
-        String texto = WebUI.getText(naDespensa(nome, 'pantry-item-expiry')).trim()
+        String texto = Suporte.texto(naDespensa(nome, 'pantry-item-expiry')).trim()
         if (!texto.contains(esperado)) {
-            KeywordUtil.markFailed("Expected '" + esperado + "' for '" + nome + "' but saw '" + texto + "'.")
+            Suporte.falhar("Expected '" + esperado + "' for '" + nome + "' but saw '" + texto + "'.")
         }
     }
 }

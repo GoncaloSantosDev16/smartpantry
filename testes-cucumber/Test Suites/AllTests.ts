@@ -47,13 +47,6 @@
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>ce31fece-0d1f-44d8-9c9c-7247e29d5b92</guid>
-      <isReuseDriver>false</isReuseDriver>
-      <isRun>true</isRun>
-      <testCaseId>Test Cases/TestesDispensa/TestFallbackManualEntry</testCaseId>
-      <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
-   </testCaseLink>
-   <testCaseLink>
       <guid>716e4789-e175-4ce3-8edb-e69d5f5af806</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>

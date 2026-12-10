@@ -26,7 +26,7 @@ public class ShoppingListSteps {
 
     private static void abrirLista() {
         if (!WebUI.waitForElementPresent(Suporte.porTestId('shopping-list-drawer'), 1)) {
-            WebUI.click(Suporte.porTestId('shopping-list-button'))
+            Suporte.clicar(Suporte.porTestId('shopping-list-button'))
         }
         WebUI.waitForElementVisible(Suporte.porTestId('shopping-list-drawer'), Suporte.ESPERA)
     }
@@ -34,7 +34,7 @@ public class ShoppingListSteps {
     private static void adicionar(String nome, String quantidade) {
         Suporte.escreverCampo('shopping-item-name', nome)
         Suporte.escreverCampo('shopping-item-qty', quantidade)
-        WebUI.click(Suporte.porTestId('shopping-item-add'))
+        Suporte.clicar(Suporte.porTestId('shopping-item-add'))
     }
 
     /** Esvazia a tabela shoppingItems (mesma técnica do Suporte.limparPerfis). */
@@ -55,12 +55,13 @@ public class ShoppingListSteps {
             pedido.onerror = function () { window.__listaLimpa = true }
         ''', null)
 
-        for (int tentativa = 0; tentativa < 10; tentativa++) {
+        for (int tentativa = 0; tentativa < 40; tentativa++) {
             if (WebUI.executeJavaScript('return window.__listaLimpa === true', null)) {
                 return
             }
-            WebUI.delay(1)
+            Thread.sleep(250)
         }
+        Suporte.falhar('Não foi possível esvaziar a lista de compras no IndexedDB.')
     }
 
     // ---------------------------------------------------------------- Given
@@ -97,17 +98,17 @@ public class ShoppingListSteps {
     @When("^I try to add an item without a name\$")
     public void adicionarSemNome() {
         Suporte.escreverCampo('shopping-item-name', '')
-        WebUI.click(Suporte.porTestId('shopping-item-add'))
+        Suporte.clicar(Suporte.porTestId('shopping-item-add'))
     }
 
     @When("^I remove \"([^\"]*)\" from the shopping list\$")
     public void removerItem(String nome) {
-        WebUI.click(acaoDoItem(nome, 'shopping-item-remove'))
+        Suporte.clicar(acaoDoItem(nome, 'shopping-item-remove'))
     }
 
     @When("^I mark \"([^\"]*)\" as bought\$")
     public void marcarComprado(String nome) {
-        WebUI.click(acaoDoItem(nome, 'shopping-item-toggle'))
+        Suporte.clicar(acaoDoItem(nome, 'shopping-item-toggle'))
     }
 
     @When("^I reload the app\$")

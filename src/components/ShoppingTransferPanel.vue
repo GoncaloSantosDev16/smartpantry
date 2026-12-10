@@ -1,4 +1,5 @@
 <script setup>
+import { openPicker } from '@/services/openPicker'
 // US-25 / SCRUM-168 — Passar os itens comprados para a despensa, em lote.
 // Cada item tem categoria, quantidade, unidade e validade; pode ficar de fora.
 import { computed, onMounted, ref } from "vue";
@@ -53,30 +54,30 @@ async function confirm() {
 
 <template>
   <section data-testid="shopping-transfer" class="flex min-h-0 flex-1 flex-col">
-    <div class="border-b border-gray-200 px-4 py-3">
-      <p class="m-0 font-semibold text-gray-800">📥 Passar para a despensa</p>
+    <div class="border-b border-gray-100 px-5 py-3">
+      <p class="m-0 font-semibold text-gray-900">Passar para a despensa</p>
       <p class="m-0 text-sm text-gray-500">Confirma a categoria, a quantidade e a validade de cada item.</p>
     </div>
 
-    <ul class="m-0 flex-1 list-none space-y-3 overflow-y-auto p-4">
+    <ul class="m-0 flex-1 list-none space-y-3 overflow-y-auto px-5 py-4">
       <li
         v-for="line in lines"
         :key="line.id"
         data-testid="transfer-item"
         :data-name="line.name"
         :data-included="String(line.included)"
-        class="space-y-2 rounded-xl border p-3 transition-colors"
-        :class="line.included ? 'border-gray-200 bg-white' : 'border-dashed border-gray-200 bg-gray-50 opacity-60'"
+        class="space-y-3 rounded-2xl border p-3.5 transition-colors"
+        :class="line.included ? 'border-gray-200 bg-surface' : 'border-dashed border-gray-200 bg-gray-50 opacity-60'"
       >
         <label class="flex cursor-pointer items-center gap-3">
           <input
             v-model="line.included"
             type="checkbox"
             data-testid="transfer-item-toggle"
-            class="h-5 w-5 accent-green-600"
+            class="!h-5 !w-5"
             :aria-label="`Passar ${line.name} para a despensa`"
           />
-          <span class="font-semibold text-gray-800">{{ line.name }}</span>
+          <span class="font-semibold text-gray-900">{{ line.name }}</span>
         </label>
 
         <div class="grid grid-cols-[1fr_auto] gap-2">
@@ -84,15 +85,15 @@ async function confirm() {
             v-model="line.quantity"
             data-testid="transfer-item-qty"
             inputmode="decimal"
-            class="w-full rounded-lg border border-gray-300 p-2"
-            :class="{ 'border-red-500': errors[line.id]?.quantity }"
+            class="tabular w-full min-w-0 !py-2"
+            :class="{ 'has-error': errors[line.id]?.quantity }"
             :disabled="!line.included"
             :aria-label="`Quantidade de ${line.name}`"
           />
           <select
             v-model="line.unit"
             data-testid="transfer-item-unit"
-            class="rounded-lg border border-gray-300 p-2"
+            class="!py-2"
             :disabled="!line.included"
             :aria-label="`Unidade de ${line.name}`"
           >
@@ -102,22 +103,23 @@ async function confirm() {
           <select
             v-model="line.category"
             data-testid="transfer-item-category"
-            class="col-span-2 rounded-lg border border-gray-300 p-2"
-            :class="{ 'border-red-500': errors[line.id]?.category }"
+            class="col-span-2 !py-2"
+            :class="{ 'has-error': errors[line.id]?.category }"
             :disabled="!line.included"
             :aria-label="`Categoria de ${line.name}`"
           >
             <option v-for="c in categories.all" :key="c" :value="c">{{ c }}</option>
           </select>
 
-          <label class="col-span-2 flex items-center gap-2 text-sm text-gray-600">
+          <label class="col-span-2 flex items-center gap-3 text-sm font-medium text-gray-600">
             Validade
             <input
               v-model="line.expirationDate"
               type="date"
               :min="todayDate"
               data-testid="transfer-item-expiration"
-              class="flex-1 rounded-lg border border-gray-300 p-2"
+              class="min-w-0 flex-1 cursor-pointer !py-2"
+              @click="openPicker"
               :disabled="!line.included"
             />
           </label>
@@ -129,12 +131,12 @@ async function confirm() {
       </li>
     </ul>
 
-    <footer class="space-y-2 border-t border-gray-200 p-4">
+    <footer class="space-y-2 border-t border-gray-100 bg-gray-50/60 px-5 py-4">
       <p v-if="saveError" data-testid="shopping-transfer-error" role="alert" class="m-0 text-sm text-red-600">{{ saveError }}</p>
       <button
         type="button"
         data-testid="shopping-transfer-confirm"
-        class="w-full rounded-lg bg-green-600 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn-primary w-full"
         :disabled="!canConfirm"
         @click="confirm"
       >
@@ -143,7 +145,7 @@ async function confirm() {
       <button
         type="button"
         data-testid="shopping-transfer-cancel"
-        class="w-full rounded-lg border border-gray-300 py-3"
+        class="btn-secondary w-full"
         :disabled="saving"
         @click="emit('cancel')"
       >
