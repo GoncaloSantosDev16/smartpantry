@@ -5,6 +5,15 @@ import { db } from "@/db";
 import { useShoppingListStore } from "./shoppingList";
 import { usePantryStore } from "./pantry";
 
+function dataFutura(dias = 7) {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  const ano = d.getFullYear();
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
 describe("shoppingList store", () => {
   beforeEach(async () => {
     setActivePinia(createPinia());
@@ -97,17 +106,18 @@ describe("shoppingList store — transferToPantry (US-25)", () => {
 
   it("cria os itens na despensa e tira-os da lista", async () => {
     const store = useShoppingListStore();
+    const validade = dataFutura(7);
     const leite = await store.addItem({ name: "Leite", quantity: 2, unit: "L" });
     const pao = await store.addItem({ name: "Pão", quantity: 1, unit: "un" });
     await store.toggleChecked(leite.id);
 
     const criados = await store.transferToPantry([
-      { id: leite.id, name: "Leite", quantity: "2", unit: "L", category: "Laticínios", expirationDate: "2026-12-10", included: true },
+      { id: leite.id, name: "Leite", quantity: "2", unit: "L", category: "Laticínios", expirationDate: validade, included: true },
     ]);
 
     expect(criados).toHaveLength(1);
     expect(await db.pantryItems.toArray()).toEqual([
-      { id: criados[0].id, name: "Leite", quantity: 2, unit: "L", category: "Laticínios", expirationDate: "2026-12-10" },
+      { id: criados[0].id, name: "Leite", quantity: 2, unit: "L", category: "Laticínios", expirationDate: validade },
     ]);
     expect((await db.shoppingItems.toArray()).map((i) => i.id)).toEqual([pao.id]);
     expect(store.items.map((i) => i.name)).toEqual(["Pão"]);
