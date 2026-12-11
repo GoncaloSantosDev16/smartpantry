@@ -32,6 +32,15 @@ describe('guessCategory', () => {
   it('usa Other quando não conhece', () => {
     expect(guessCategory('xyz', cats)).toBe('Other')
   })
+  it('usa as categorias em português da app (US-07)', () => {
+    const pt = ['Laticínios', 'Bebidas', 'Cereais', 'Snacks', 'Carne', 'Fruta', 'Vegetais', 'Outro']
+    expect(guessCategory('dairies', pt)).toBe('Laticínios')
+    expect(guessCategory('plant-based-beverages', pt)).toBe('Bebidas')
+    expect(guessCategory('rices', pt)).toBe('Cereais')
+    expect(guessCategory('fresh-vegetables', pt)).toBe('Vegetais')
+    expect(guessCategory('frozen-foods', pt)).toBe('Outro')
+    expect(guessCategory(undefined, pt)).toBe('Outro')
+  })
 })
 
 describe('validateItem (cenários da US-03)', () => {
@@ -63,4 +72,4 @@ describe('validateItem (cenários da US-03)', () => {
   it('validade inválida', () => {
     expect(validateItem({ ...valid, expiresOn: 'amanhã' }).expiresOn).toMatch(/inválida/)
   })
-})
+})

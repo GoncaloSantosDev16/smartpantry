@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRecipesStore } from '@/stores/recipes'
 import { useCollectionsStore } from '@/stores/collections'
 import CollectionFilters from '@/components/CollectionFilters.vue'
+import ShoppingListAccess from '@/components/ShoppingListAccess.vue'
 import { formatDuration, totalMinutes } from '@/services/recipeModel'
 import { formatTimesCooked, timesCookedCount } from '@/services/timesCooked'
 
@@ -45,11 +46,14 @@ function summary(recipe) {
 
 <template>
   <div class="mx-auto max-w-5xl px-4 pt-5 text-gray-800 sm:px-6 md:pt-8" data-testid="recipes-screen">
-    <header class="mb-6 md:mb-8">
-      <h1 class="page-title">Receitas guardadas</h1>
-      <p v-if="!loading && store.recipes.length" class="page-subtitle">
-        {{ store.recipes.length === 1 ? '1 receita' : `${store.recipes.length} receitas` }} para cozinhar sem internet.
-      </p>
+    <header class="mb-6 flex items-start justify-between gap-4 md:mb-8">
+      <div class="min-w-0">
+        <h1 class="page-title">Receitas guardadas</h1>
+        <p v-if="!loading && store.recipes.length" class="page-subtitle">
+          {{ store.recipes.length === 1 ? '1 receita' : `${store.recipes.length} receitas` }} para cozinhar sem internet.
+        </p>
+      </div>
+      <ShoppingListAccess />
     </header>
 
     <p v-if="loading" class="text-gray-500" data-testid="recipes-loading">A carregar receitas…</p>

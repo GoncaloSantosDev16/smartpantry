@@ -13,6 +13,7 @@
         accept="image/*" 
         @change="handleFileUpload" 
         ref="fileInput" 
+        data-testid="upload-input" 
         class="hidden" 
       />
 
@@ -40,6 +41,7 @@
           </button>
           <button 
             @click="scanImage"
+            data-testid="btn-scan-image"
             :disabled="isScanning"
             class="btn-primary"
           >
@@ -51,7 +53,7 @@
     </div>
 
     <!-- Mensagens de Erro (Segue o teu padrão) -->
-    <div v-if="erro" class="w-full max-w-md rounded-2xl border border-red-200 bg-red-50 p-4 text-center" role="alert">
+    <div v-if="erro" class="w-full max-w-md rounded-2xl border border-red-200 bg-red-50 p-4 text-center" role="alert" data-testid="upload-error">
       <h3 class="m-0 mb-2 text-base font-bold text-red-800">{{ erro.titulo }}</h3>
       <p class="text-red-700 mb-1">{{ erro.mensagem }}</p>
       <p class="text-sm text-red-600 opacity-90">{{ erro.comoResolver }}</p>
@@ -60,7 +62,7 @@
 </template>
 
 <script setup>
-import { ref, defineEmits } from "vue";
+import { ref } from "vue";
 import { BarcodeDetector } from "barcode-detector";
 // Reutilizamos os teus erros para coerência visual
 import { descreverErroLeitor } from "@/services/cameraErrors";

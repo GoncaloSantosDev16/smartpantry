@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestSuiteEntity>
-   <description>Todos os test cases do projeto, para correr tudo de uma vez.</description>
+   <description>Todos os test cases do projeto (regressão completa).</description>
    <name>AllTests</name>
    <tag></tag>
    <isRerun>false</isRerun>
@@ -12,189 +12,196 @@
    <rerunImmediately>false</rerunImmediately>
    <testSuiteGuid>165c83c3-1a87-4e31-9693-359848379439</testSuiteGuid>
    <testCaseLink>
-      <guid>a7e93ef7-f7db-4b52-b264-96d318a1b485</guid>
+      <guid>1974e413-e679-4002-a868-e1dae8de8eff</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/RunMissingIngredientsFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>5eacfc12-d3e5-4904-9e07-7b134faa942a</guid>
+      <guid>58cd3541-477a-425c-bd58-23eb010d163f</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesAlertaValidade/RunExpiringAlertFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>26e77d04-53db-4d61-a8e4-7da21576522c</guid>
+      <guid>3841b72e-e772-4cf7-9abb-41e98af859de</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesCategorias/RunCustomCategoriesFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>83f3d7b4-e86b-4650-9662-d717aad258db</guid>
+      <guid>34f97046-db17-4c65-a101-01e278ba05da</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesDispensa/RunManualEntryFallbackFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>86b04e01-6aed-413e-b04f-12a37ae3b1ca</guid>
+      <guid>9773541e-47b9-4362-800a-53fbf56033d9</guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>true</isRun>
+      <testCaseId>Test Cases/TestesDispensa/RunBarcodeLookupFeatures</testCaseId>
+      <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>4a7c5062-fed0-43c0-860b-d29a9db6e2c5</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesDispensa/RunPantryManagementFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>716e4789-e175-4ce3-8edb-e69d5f5af806</guid>
+      <guid>2b233381-7ec6-424c-90b3-2496890744ad</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesListaCompras/RunShoppingListFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>f7c4aebd-222b-40db-b7e1-97212597a021</guid>
+      <guid>da161907-b0e1-42fd-99a7-591c22974288</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesListaCompras/RunTransferPurchasedItemsFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>7627a8aa-e5f5-4792-bbee-dd64b886b3d0</guid>
+      <guid>b30b2c68-347c-405c-ac19-4eeb24e5f087</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesOnboarding/RunOnboardingFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>ff6849ee-4dbf-403c-88d2-035eaa4a3ed0</guid>
+      <guid>4e03c895-80fc-4da6-a572-ae0bad29ebcb</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesPercentagemReceitas/RunRecipeCoverageFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>c6ccade3-62f9-47f2-ad32-069863e93d4f</guid>
+      <guid>7a1831d9-c729-40d9-9785-ca0e7b917117</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesPerfis/RunPersonalFiltersFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>bc7e1913-d3c7-4bc7-91e1-eff861e5efeb</guid>
+      <guid>57adbc29-6199-45bc-9b9c-c65634a7b17d</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesPerfis/RunProfileFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>9e3d7983-f162-49a0-9081-df766131c197</guid>
+      <guid>eada0fdf-a5d9-433d-83fb-9b2bc864de7f</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesPerfis/RunProfileManagementFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>1f642efe-1318-42e5-8243-ce83ca240989</guid>
+      <guid>7758fde7-3b30-40ff-800b-c740eb296373</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunCookingCarouselFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>ce7e7cdb-33c6-40a5-b284-9fb3b5b53c5b</guid>
+      <guid>344f04d1-c589-4b90-ad50-2b863c3534a0</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunCookingTimersFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>8b6c19e9-185b-4c18-b3b3-4c35343134fa</guid>
+      <guid>57a2d312-4293-4e21-bc78-dd81ee5d9b98</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunMealCompletionFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>adfa42e2-33cc-4145-a357-a43cbd72341b</guid>
+      <guid>e44c6412-9fd5-4f5c-ba51-51290a01493a</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunRecipeCollectionsFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>7c4421b3-5b7f-4d23-8462-0b5ab31631f6</guid>
+      <guid>7087734e-3bb4-4f36-841b-7dbb1f3c4721</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunRecipeSaveFeature</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>91c3b709-b8f2-41fe-9da3-d9c942993d54</guid>
+      <guid>af15c2e6-e789-4c63-898d-57a7cfea38b4</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunRecipeSuggestionsFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>99bf0cab-7694-4549-9182-f298633dbefe</guid>
+      <guid>3637be43-e455-4bcd-b13f-ffba86e87c80</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunSavedRecipesFeature</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>1a17ce5d-da47-4422-bc7e-005747a12a3c</guid>
+      <guid>d0c39d00-0782-4836-a6fe-a0423b177392</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesReceitas/RunTimesCookedFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>96de8886-4e2b-4cdd-bb13-5f8573b5405b</guid>
+      <guid>c7d1f2b7-ea44-4ce3-9236-b478475d1dc1</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesResumoRefeicao/RunConsumedIngredientsSummaryFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>abd86a50-0c97-44a8-8ae2-f1e145c05626</guid>
+      <guid>340e719d-8153-47c3-b88e-8e0dc92dc897</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesResumoRefeicao/RunDeductPantryStockFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>ad9abd34-f6c2-44f9-a533-3f7ed1db7878</guid>
+      <guid>7abd185a-eaeb-4f2f-9c1c-84647f1b6148</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesSettings/RunExportDataFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>87810504-9f0e-44b9-b102-6ee3fa28d802</guid>
+      <guid>1d071a4b-1a72-4fb5-aef9-f5a8b0c3bce1</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesSettings/RunImportDataFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>9e4e2052-3fae-43a9-9c51-e0f13b89f814</guid>
+      <guid>14f78b95-f645-49e2-9193-fc8e70adf3d8</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesSousChef/RunSousChefFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>26ef160a-3549-4ee0-90e2-e765b168a803</guid>
+      <guid>9951066d-c44b-410d-8271-c5c1a4318114</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesSousChef/RunStructuredRecipeFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
-      <guid>46434eab-14ea-4df9-b2db-c7d6d0696388</guid>
+      <guid>0c748070-d06c-4ba0-93c9-e3fe26f56101</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesValidacao/RunQuantityValidationFeatures</testCaseId>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestSuiteEntity>
-   <description></description>
+   <description>US-02 / US-26 — Trocar de perfil e gerir perfis nas definições</description>
    <name>ProfileSuite</name>
    <tag></tag>
    <isRerun>false</isRerun>
@@ -12,10 +12,17 @@
    <rerunImmediately>false</rerunImmediately>
    <testSuiteGuid>ea926c95-060e-4e3e-aebb-dacde526a40c</testSuiteGuid>
    <testCaseLink>
-      <guid>74b267b5-7937-432a-b1b4-8359431147a2</guid>
+      <guid>cf2f2213-df7e-49ca-83d9-9d9aab63c7d4</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
       <testCaseId>Test Cases/TestesPerfis/RunProfileFeatures</testCaseId>
+      <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>105e5199-bab2-4243-8953-02fe04b2b18b</guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>true</isRun>
+      <testCaseId>Test Cases/TestesPerfis/RunProfileManagementFeatures</testCaseId>
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
 </TestSuiteEntity>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>US-07 / US-08 — BDD: leitura de código de barras (imagem e câmara) com entrada manual</description>
+   <name>RunBarcodeLookupFeatures</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0052b417-b817-40f4-bfe4-92b18ebc7058</testCaseGuid>
+</TestCaseEntity>

@@ -43,8 +43,12 @@ public class ExpiringAlertSteps {
 
     @When("^I remove the product \"([^\"]*)\" from the pantry\$")
     public void removerProduto(String nome) {
+        // US-04: remover pede confirmação
         Suporte.clicar(Suporte.porCss("[data-testid='pantry-item'][data-name='" + nome + "'] [data-testid='btn-remove-item']"))
-        WebUI.waitForElementNotPresent(itemDaDespensa(nome), Suporte.ESPERA)
+        Suporte.clicar(Suporte.porCss("[data-testid='pantry-item'][data-name='" + nome + "'] [data-testid='btn-confirm-remove']"))
+        if (!WebUI.waitForElementNotPresent(itemDaDespensa(nome), Suporte.ESPERA)) {
+            Suporte.falhar("O produto '" + nome + "' continua na despensa depois de confirmar a remoção.")
+        }
     }
 
     // ----------------------------------------------------------------- Then
