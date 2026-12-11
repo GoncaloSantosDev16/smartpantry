@@ -1,5 +1,6 @@
 package smartpantry.steps
 
+import com.kms.katalon.core.model.FailureHandling
 import com.kms.katalon.core.util.KeywordUtil
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 
@@ -31,6 +32,22 @@ public class RecipeSaveSteps {
     public void iSaveTheRecipe() {
         WebUI.waitForElementClickable(Suporte.porTestId('save-recipe'), Suporte.ESPERA)
         Suporte.clicar(Suporte.porTestId('save-recipe'))
+
+        // Guardar é assíncrono (IndexedDB) e no fim o URL passa de /receitas/preview para
+        // /receitas/<id>. Sem esperar, um "reload" logo a seguir recarregava a pré-visualização,
+        // que já não existe, e a app voltava ao início.
+        long limite = System.currentTimeMillis() + Suporte.ESPERA * 1000L
+        while (System.currentTimeMillis() < limite) {
+            if (WebUI.getUrl() ==~ /.*\/receitas\/\d+.*/) {
+                Suporte.esperarPresente(Suporte.porTestId('saved-badge'))
+                return
+            }
+            if (WebUI.waitForElementPresent(Suporte.porTestId('save-error'), 0, FailureHandling.OPTIONAL)) {
+                Suporte.falhar('Saving the recipe failed: ' + Suporte.texto(Suporte.porTestId('save-error')))
+            }
+            Thread.sleep(250)
+        }
+        Suporte.falhar('The recipe was not saved: the page stayed on ' + WebUI.getUrl() + '.')
     }
 
     // Não se reutiliza "I reload the app" (ShoppingListSteps): esse passo espera pelo
@@ -39,7 +56,7 @@ public class RecipeSaveSteps {
     public void iReloadTheRecipePage() {
         WebUI.refresh()
         WebUI.waitForPageLoad(Suporte.ESPERA)
-        WebUI.waitForElementPresent(Suporte.porTestId('recipe-title'), Suporte.ESPERA)
+        Suporte.esperarPresente(Suporte.porTestId('recipe-title'))
     }
 
     // ----------------------------------------------------------------------- Then
