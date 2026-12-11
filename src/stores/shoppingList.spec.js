@@ -88,6 +88,14 @@ describe("shoppingList store", () => {
   });
 });
 
+// Validade relativa a hoje: a validade não pode ser anterior a hoje (SCRUM-178),
+// por isso uma data fixa deixava o teste a falhar com o passar dos dias.
+const daquiA = (dias) => {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 describe("shoppingList store — transferToPantry (US-25)", () => {
   beforeEach(async () => {
     setActivePinia(createPinia());
@@ -102,12 +110,12 @@ describe("shoppingList store — transferToPantry (US-25)", () => {
     await store.toggleChecked(leite.id);
 
     const criados = await store.transferToPantry([
-      { id: leite.id, name: "Leite", quantity: "2", unit: "L", category: "Laticínios", expirationDate: "2026-12-10", included: true },
+      { id: leite.id, name: "Leite", quantity: "2", unit: "L", category: "Laticínios", expirationDate: daquiA(7), included: true },
     ]);
 
     expect(criados).toHaveLength(1);
     expect(await db.pantryItems.toArray()).toEqual([
-      { id: criados[0].id, name: "Leite", quantity: 2, unit: "L", category: "Laticínios", expirationDate: "2026-12-10" },
+      { id: criados[0].id, name: "Leite", quantity: 2, unit: "L", category: "Laticínios", expirationDate: daquiA(7) },
     ]);
     expect((await db.shoppingItems.toArray()).map((i) => i.id)).toEqual([pao.id]);
     expect(store.items.map((i) => i.name)).toEqual(["Pão"]);
