@@ -1,140 +1,142 @@
 # SmartPantry
 
-Mobile-first, offline-first web app to manage the household pantry, cut food waste and plan meals with what is already at home.
+Aplicação web para gerir a despensa de casa, evitar desperdício e decidir o que cozinhar com o que já temos. Foi pensada primeiro para o telemóvel e funciona sem internet.
 
-There is no backend: all data lives in the browser (IndexedDB) and can be exported/imported as a JSON file. The app only uses public services:
+Não há backend. Os dados ficam guardados no próprio browser (IndexedDB) e podem ser exportados e importados num ficheiro JSON, nas Definições.
 
-| Service | Used for |
-|---|---|
-| [Open Food Facts](https://world.openfoodfacts.org) | Product lookup by barcode (no key needed) |
-| [Spoonacular](https://spoonacular.com/food-api) | Recipe search and recipe details |
-| [Google Gemini](https://aistudio.google.com) | GenAI Sous-Chef (original recipes from leftovers) |
+Serviços externos usados:
 
-## Main features
+- Open Food Facts: procurar o produto pelo código de barras (não precisa de chave)
+- Spoonacular: pesquisar receitas
+- Google Gemini: o Sous-Chef, que cria receitas com as sobras da despensa
 
-- **Onboarding and profiles**: household profiles with servings, diets, allergies and excluded ingredients; switch profile from the header.
-- **Pantry**: add, edit, filter by category and remove products (with confirmation); custom categories; mandatory expiry date; products expiring in less than 48 hours are highlighted.
-- **Barcode**: read a barcode with the camera or from an image, prefill the form from Open Food Facts and review before saving; manual entry as fallback.
-- **Recipes**: suggestions matched against the pantry, with the percentage of ingredients in stock, missing ingredients (sent to the shopping list in one click) and personal filters from the active profile.
-- **GenAI Sous-Chef**: creates a structured recipe from selected leftovers, respecting the active profile.
-- **Recipe book**: save recipes, collections, times cooked counter, available offline.
-- **Cook Mode**: step-by-step carousel with the ingredients of each step and timers (start, pause, reset, alert at the end).
-- **Meal completion**: summary of consumed quantities, deducts the pantry stock (or skips it) and saves the recipe.
-- **Shopping list**: available in the header of the main screens; transfers bought items to the pantry in batch.
-- **Settings**: profile management and JSON export/import (merge or replace).
+## O que a app faz
 
-## Requirements
+- Perfis da casa com doses, dietas, alergias e ingredientes a evitar. Dá para trocar de perfil no cabeçalho.
+- Despensa: adicionar, editar, filtrar por categoria e remover produtos (pede confirmação). A validade é obrigatória e os produtos que expiram em menos de 48 horas aparecem destacados.
+- Ler o código de barras com a câmara ou a partir de uma foto. O formulário fica preenchido com os dados do Open Food Facts e o utilizador revê antes de guardar. Se o código não existir, preenche à mão.
+- Sugestões de receitas com base na despensa, com a percentagem de ingredientes que já temos e os que faltam (que podem ir para a lista de compras).
+- Sous-Chef: escolhem-se as sobras e a IA cria uma receita que respeita o perfil ativo.
+- Livro de receitas com coleções e contador de vezes cozinhadas. As receitas guardadas abrem sem internet.
+- Modo de cozinha: passos num carrossel, só com os ingredientes de cada passo, e temporizadores.
+- No fim da refeição aparece o resumo do que se gastou e o stock da despensa é atualizado.
+- Lista de compras acessível nos ecrãs principais. Os itens comprados passam para a despensa de uma vez.
 
-- [Node.js](https://nodejs.org) `^22.18.0` or `>=24.12.0` (comes with npm)
-- Google Chrome (recommended; it is also the browser used by the Katalon tests)
-- [Katalon Studio](https://katalon.com/download) 11 or later, only to run the BDD tests
+## O que é preciso
 
-## 1. Install
+- Node.js 22.18 ou mais recente (ou 24.12+), que já traz o npm
+- Google Chrome
+- Katalon Studio 11, só para correr os testes BDD
+
+## Instalação
+
+Extrair o zip (ou fazer `git clone https://github.com/GoncaloSantosDev16/smartpantry.git`), abrir um terminal na pasta do projeto e correr:
 
 ```sh
-git clone https://github.com/GoncaloSantosDev16/smartpantry.git
-cd smartpantry
 npm install
 ```
 
-## 2. API keys (`.env.local`)
+## Chaves das APIs
 
-Create a file called `.env.local` in the project root (next to `package.json`) with:
+A chave do Spoonacular já está abaixo. A do Gemini não pode ficar no GitHub (o GitHub bloqueia chaves da Google em repositórios públicos), por isso vem preenchida no README do zip da entrega. Quem clonar o repositório usa a sua. Se tiver chaves próprias, pode usá-las em vez das nossas.
+
+Criar um ficheiro `.env.local` na raiz do projeto (ao lado do `package.json`) com:
 
 ```env
-# Spoonacular (recipe search) — project key, ready to use
 VITE_SPOONACULAR_KEY=6e0bea54d249435582c8ef3a3e72c5c0
-
-# Google Gemini (GenAI Sous-Chef) — use your own free key
-VITE_GENAI_API_KEY=your_gemini_api_key
-VITE_GENAI_MODEL=gemini-3.8-flash
+VITE_GENAI_API_KEY=cola_aqui_a_chave_do_gemini
+VITE_GENAI_MODEL=gemini-3.5-flash-lite
 ```
 
-Or copy the template and fill it in: `cp .env.example .env.local`.
+Também dá para copiar o `.env.example` para `.env.local` e preencher.
 
-- **Spoonacular**: the key above already works. The free plan has a daily quota (150 points); when it runs out the app shows "Limite diário da API atingido" until the next day. To use your own key, create an account at [spoonacular.com/food-api](https://spoonacular.com/food-api) and copy it from **Console → Profile**.
-- **Gemini**: sign in at [Google AI Studio](https://aistudio.google.com/apikey), click **Create API key** and paste it in `VITE_GENAI_API_KEY`. Without it everything works except generating recipes in the Sous-Chef.
-- `.env.local` is ignored by Git. Vite only reads it at startup: **restart `npm run dev` after changing it**.
+Notas:
 
-## 3. Run
+- O Vite só lê o `.env.local` quando arranca. Depois de o alterar é preciso parar e voltar a correr o `npm run dev`.
+- O plano grátis do Spoonacular tem um limite diário. Quando acaba, a app mostra "Limite diário da API atingido" e volta a funcionar no dia seguinte.
+- O Gemini grátis também tem limite por minuto. Se o Sous-Chef der erro de limite, basta esperar um pouco.
+- Para criar chaves próprias: Spoonacular em https://spoonacular.com/food-api (Console > Profile) e Gemini em https://aistudio.google.com/apikey.
+
+## Correr a app
 
 ```sh
 npm run dev
 ```
 
-Open <http://localhost:5173>. On a phone on the same network, use `npm run dev -- --host` and open the address shown in the terminal (the camera needs HTTPS or `localhost`; on a phone use the image upload or the manual entry).
+Abrir http://localhost:5173.
 
-### Production build and offline mode
+Para testar no telemóvel na mesma rede: `npm run dev -- --host` e abrir o endereço que aparece no terminal. A câmara só funciona em `localhost` ou HTTPS, por isso no telemóvel o mais simples é usar a opção Imagem ou Manual.
+
+### Versão final e modo offline
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Open <http://localhost:4173>. In the build the app registers a service worker (PWA): after the first visit it opens without internet, keeps reading barcodes from images and shows the saved recipes. In Chrome it can also be installed as an app (install icon in the address bar). The service worker is disabled in `npm run dev` so it does not interfere with development or with the Katalon tests.
+Abrir http://localhost:4173. Nesta versão a app regista um service worker: depois da primeira visita abre sem internet, continua a ler códigos de barras a partir de imagens e mostra as receitas guardadas. No Chrome também pode ser instalada como app (ícone na barra de endereço).
 
-## 4. Unit tests (Vitest)
+No `npm run dev` o service worker está desligado de propósito, para não atrapalhar o desenvolvimento nem os testes do Katalon.
+
+## Testes unitários
 
 ```sh
 npm test
 ```
 
-Coverage report: `npx vitest run --coverage` (output in `coverage/`).
+Para ver a cobertura: `npx vitest run --coverage` (fica na pasta `coverage`).
 
-## 5. BDD tests (Katalon + Cucumber)
+## Testes BDD (Katalon)
 
-The Gherkin features are in `testes-cucumber/Include/features` and the Groovy step definitions in `testes-cucumber/Include/scripts/groovy/smartpantry/steps`.
+As features em Gherkin estão em `testes-cucumber/Include/features` e os steps em Groovy em `testes-cucumber/Include/scripts/groovy/smartpantry/steps`.
 
-1. Start the app and leave it running: `npm run dev`. The tests open **http://localhost:5173**, so this port must be free (if Vite says it is using 5174, close the other process and start again).
-2. In Katalon Studio: **File → Open Project** and choose the `testes-cucumber` folder.
-3. Open **Test Suites → AllTests** (full regression) or one of the suites below.
-4. Pick **Chrome** in the Run button and run it.
-5. The Pass/Fail report is in **Reports** (inside Katalon) and in `testes-cucumber/Reports`.
+1. Correr `npm run dev` e deixar a correr. Os testes abrem http://localhost:5173, por isso essa porta tem de estar livre (se o Vite disser que está a usar a 5174, há outro processo na 5173).
+2. No Katalon: File > Open Project e escolher a pasta `testes-cucumber`.
+3. Abrir Test Suites > AllTests (corre tudo) ou uma das suites abaixo.
+4. Escolher Chrome no botão Run.
+5. O relatório fica em Reports, dentro do Katalon.
 
-The tests do not need API keys or internet: Spoonacular, Gemini and Open Food Facts are simulated in development mode (`window.__SMARTPANTRY_SPOONACULAR_MOCK__`, `__SMARTPANTRY_GENAI_MOCK__` and `__SMARTPANTRY_OFF_MOCK__`). These mocks are removed from the production build.
+Os testes não precisam de chaves nem de internet. Em modo de desenvolvimento o Spoonacular, o Gemini e o Open Food Facts são simulados (`window.__SMARTPANTRY_SPOONACULAR_MOCK__`, `__SMARTPANTRY_GENAI_MOCK__` e `__SMARTPANTRY_OFF_MOCK__`). Estas simulações não existem na versão final.
+
+Cada cenário começa com o browser limpo e faz o onboarding, por isso os testes não dependem uns dos outros.
 
 | Suite | User stories |
 |---|---|
-| OnboardingSuite | US-01 Onboarding |
-| ProfileSuite | US-02 Switch profile, US-26 Manage profiles |
-| PantrySuite | US-03/04 Pantry, US-06 Expiry alert, US-07/08 Barcode and manual entry |
-| CustomCategoriesSuite | US-05 Custom categories |
-| QuantityValidationSuite | Quantity validation |
-| RecipeDiscoverySuite | US-09 Suggestions, US-10 Coverage %, US-12 Missing ingredients |
-| PersonalFiltersSuite | US-11 Personal filters |
-| RecipeBookSuite | US-13 Save, US-14 Collections, US-15 Times cooked, US-16 Offline |
+| OnboardingSuite | US-01 |
+| ProfileSuite | US-02, US-26 |
+| PantrySuite | US-03, US-04, US-06, US-07, US-08 |
+| CustomCategoriesSuite | US-05 |
+| QuantityValidationSuite | validação de quantidades |
+| RecipeDiscoverySuite | US-09, US-10, US-12 |
+| PersonalFiltersSuite | US-11 |
+| RecipeBookSuite | US-13, US-14, US-15, US-16 |
 | RecipeSaveSuite / SavedRecipesSuite | US-13 / US-16 |
-| SousChefSuite / StructuredRecipeSuite | US-17 Sous-Chef / US-18 Structured recipe |
-| CookModeSuite | US-19 Carousel, US-20 Timers |
-| MealCompletionSuite | US-21 Summary, US-22 Deduct stock, US-23 Save on completion |
-| ShoppingListSuite | US-24 Shopping list, US-25 Transfer to pantry |
-| DataPortabilitySuite | US-27 Export, US-28 Import |
-| AllTests / SiteTest | All of the above |
+| SousChefSuite / StructuredRecipeSuite | US-17 / US-18 |
+| CookModeSuite | US-19, US-20 |
+| MealCompletionSuite | US-21, US-22, US-23 |
+| ShoppingListSuite | US-24, US-25 |
+| DataPortabilitySuite | US-27, US-28 |
+| AllTests / SiteTest | todas |
 
-Each test starts from a clean browser and goes through onboarding, so the tests do not depend on each other or on existing data.
-
-## Project structure
+## Estrutura
 
 ```
 src/
-  views/        screens (pantry, recipes, Sous-Chef, saved, recipe detail, summary, settings)
-  components/   reusable components (scanner, carousel, timers, shopping list, ...)
-  stores/       Pinia stores (pantry, profiles, recipes, collections, categories, shopping list)
-  services/     API clients and business rules (Open Food Facts, Spoonacular, Gemini, expiry, stock, export/import)
-  db/           IndexedDB schema (Dexie)
-public/         icons and PWA images
-testes-cucumber/  Katalon project (features, steps, test cases and suites)
-docs/           technical notes (GenAI integration, barcode spike)
+  views/        ecrãs
+  components/   componentes reutilizáveis (leitor, carrossel, temporizadores, lista de compras...)
+  stores/       stores Pinia
+  services/     chamadas às APIs e regras de negócio
+  db/           base de dados IndexedDB (Dexie)
+public/         ícones e imagens da PWA
+testes-cucumber/  projeto Katalon
+docs/           notas técnicas
 ```
 
-## Troubleshooting
+## Problemas comuns
 
-| Problem | Fix |
-|---|---|
-| Recipes show "Falta VITE_SPOONACULAR_KEY no .env.local" | Check `VITE_SPOONACULAR_KEY` in `.env.local` and restart `npm run dev`. |
-| Recipes show "Limite diário da API atingido" | The Spoonacular free quota is over; wait until the next day or use another key. |
-| Sous-Chef says "A chave da API de IA não está configurada" | Fill in `VITE_GENAI_API_KEY` and restart `npm run dev`. |
-| Camera does not open | Allow the camera in the browser; it only works on `localhost` or HTTPS. Use **Image** or **Manual** instead. |
-| Katalon: "A app não respondeu… npm run dev" | `npm run dev` is not running or is on a port other than 5173. |
-| Old version after an update (build) | Reload the page twice, or clear the site data in DevTools → Application. |
-| Start from zero | Settings → export a backup if needed, then clear the site data in the browser. |
+- "Falta VITE_SPOONACULAR_KEY no .env.local": o ficheiro não existe, está noutra pasta ou o `npm run dev` não foi reiniciado.
+- "A chave da API de IA não está configurada": falta o `VITE_GENAI_API_KEY` no `.env.local`.
+- A câmara não abre: dar permissão no browser, ou usar Imagem / Manual.
+- O Katalon diz "A app não respondeu": o `npm run dev` não está a correr ou não está na porta 5173.
+- Depois de atualizar a versão final continua a aparecer a antiga: recarregar a página duas vezes, ou limpar os dados do site em DevTools > Application.
+- Para começar do zero: exportar uma cópia nas Definições (se quiser) e limpar os dados do site no browser.
