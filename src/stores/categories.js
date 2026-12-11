@@ -27,6 +27,9 @@ export const useCategoriesStore = defineStore('categories', {
     async add(name) {
       const value = String(name ?? '').trim()
       if (!value) throw new Error('Nome vazio')
+      if (!/^[\p{L}\s]+$/u.test(value)) {
+        throw new Error('O nome da categoria só pode conter letras.')
+      }
       
       if (this.all.some((c) => c.toLowerCase() === value.toLowerCase())) {
         throw new Error('Categoria duplicada')
