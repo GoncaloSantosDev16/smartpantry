@@ -1,7 +1,7 @@
 @US-03 @US-04 @pantry-management
 Feature: Pantry management
   As a SmartPantry user
-  I want to add, list, edit and remove my products
+  I want to add, list, filter, edit and remove my products
   So that my food stock stays up to date
 
   Background:
@@ -49,7 +49,25 @@ Feature: Pantry management
     Then the product form is cleared and back in create mode
     And the pantry lists the product "Arroz Agulha"
 
-  Scenario: Remove a product
+  Scenario: Remove a product after confirming
     Given the pantry has the product "Arroz Agulha"
-    When I remove the product "Arroz Agulha" from the pantry
+    When I ask to remove the product "Arroz Agulha"
+    Then I am asked to confirm the removal of "Arroz Agulha"
+    When I confirm the removal
     Then the pantry no longer lists the product "Arroz Agulha"
+
+  Scenario: Cancel removing a product
+    Given the pantry has the product "Arroz Agulha"
+    When I ask to remove the product "Arroz Agulha"
+    And I cancel the removal
+    Then the pantry lists the product "Arroz Agulha"
+
+  Scenario: Filter the pantry by category
+    Given the pantry has the product "Arroz Agulha" in the category "Cereais"
+    And the pantry has the product "Leite" in the category "Laticínios"
+    When I filter the pantry by the category "Laticínios"
+    Then the pantry lists the product "Leite"
+    And the pantry no longer lists the product "Arroz Agulha"
+    When I filter the pantry by the category "Todas"
+    Then the pantry lists the product "Arroz Agulha"
+    And the pantry lists the product "Leite"

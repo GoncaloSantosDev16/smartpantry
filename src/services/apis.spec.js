@@ -46,4 +46,25 @@ describe('lookupProduct (com fetch simulado)', () => {
     const r = await lookupProduct('123')
     expect(r.status).toBe('error')
   })
-})
+
+  describe('mock de desenvolvimento (Katalon)', () => {
+    afterEach(() => { delete globalThis.__SMARTPANTRY_OFF_MOCK__ })
+
+    it('devolve o produto do mock sem chamar a rede', async () => {
+      const fetchSpy = vi.fn()
+      vi.stubGlobal('fetch', fetchSpy)
+      globalThis.__SMARTPANTRY_OFF_MOCK__ = { '5601234567890': { name: 'Leite Meio-Gordo', quantity: '1 L', category: 'dairies' } }
+      const r = await lookupProduct('5601234567890')
+      expect(r).toEqual({ status: 'found', product: { barcode: '5601234567890', name: 'Leite Meio-Gordo', quantity: '1 L', category: 'dairies' } })
+      expect(globalThis.__SMARTPANTRY_OFF_MOCK__.lastBarcode).toBe('5601234567890')
+      expect(fetchSpy).not.toHaveBeenCalled()
+    })
+
+    it('código fora do mock = não encontrado; error = falha de rede', async () => {
+      globalThis.__SMARTPANTRY_OFF_MOCK__ = {}
+      expect((await lookupProduct('111')).status).toBe('not-found')
+      globalThis.__SMARTPANTRY_OFF_MOCK__ = { error: 'offline' }
+      expect((await lookupProduct('111')).status).toBe('error')
+    })
+  })
+})

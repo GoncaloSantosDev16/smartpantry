@@ -59,6 +59,25 @@ async function onCategoryCreated(name) {
 const editingId = ref(null);
 const formSection = ref(null);
 
+// US-04: filtro da lista por categoria ('all' = todas)
+const categoryFilter = ref('all')
+const pantryCategories = computed(() =>
+  Array.from(new Set(pantryItems.value.map((i) => i.category).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt')),
+)
+const visibleItems = computed(() =>
+  categoryFilter.value === 'all' ? pantryItems.value : pantryItems.value.filter((i) => i.category === categoryFilter.value),
+)
+// Se a categoria escolhida deixar de ter produtos, volta a mostrar todas
+watch(pantryCategories, (cats) => {
+  if (categoryFilter.value !== 'all' && !cats.includes(categoryFilter.value)) categoryFilter.value = 'all'
+})
+
+// US-04: a remoção pede confirmação (id do produto à espera de confirmação)
+const confirmingRemoveId = ref(null)
+
+// US-07: resultado da pesquisa do código no Open Food Facts
+const lookupResult = ref(null)
+
 // Resumo do cabeçalho: quantos produtos há e quantos pedem atenção
 const pantrySummary = computed(() => {
   const total = pantryItems.value.length
@@ -97,6 +116,7 @@ function resetForm() {
   newItemExpiration.value = "";
   editingId.value = null;
   formErrors.value = {};
+  lookupResult.value = null;
 }
 
 async function handleAddItem() {
@@ -142,6 +162,7 @@ function startEdit(item) {
 }
 
 async function removeItem(id) {
+  confirmingRemoveId.value = null;
   try {
     await pantry.removeItem(id);
   } catch (error) {
@@ -150,35 +171,45 @@ async function removeItem(id) {
   }
 }
 
+// US-07: o código lido pré-preenche o formulário com os dados do Open Food Facts.
+// Não guarda logo: o utilizador revê, indica a validade e adiciona. Se o código não
+// existir (ou não houver rede), fica a entrada manual (US-08).
 async function handleScan(barcode) {
   activeInputMode.value = 'manual';
   isLoading.value = true;
+  lookupResult.value = null;
+  resetForm();
 
   try {
-    const apiResult = await lookupProduct(barcode);
+    const result = await lookupProduct(barcode);
 
-    const apiProduct = apiResult?.product || {};
-
-    newItemName.value = apiProduct.name || apiProduct.product_name || `Produto (${barcode})`;
-
-    if (apiProduct.quantity) {
-      const parsed = parseQuantity(apiProduct.quantity);
-      if (parsed.quantity) newItemQty.value = parsed.quantity;
-      if (parsed.unit) newItemUnit.value = parsed.unit;
+    if (result?.status === 'found') {
+      const product = result.product;
+      newItemName.value = product.name;
+      if (product.quantity) {
+        const parsed = parseQuantity(product.quantity);
+        if (parsed.quantity) newItemQty.value = parsed.quantity;
+        if (parsed.unit) newItemUnit.value = parsed.unit;
+      }
+      newItemCategory.value = guessCategory(product.category, allCategories.value);
+      lookupResult.value = {
+        status: 'found',
+        text: `Encontrado: ${product.name}${product.brand ? ` (${product.brand})` : ''}. Revê os dados, indica a validade e adiciona.`,
+      };
+    } else if (result?.status === 'not-found') {
+      lookupResult.value = {
+        status: 'not-found',
+        text: `O código ${barcode} não está na base de dados de produtos. Preenche os dados à mão.`,
+      };
+    } else {
+      lookupResult.value = {
+        status: 'error',
+        text: 'Não foi possível procurar o produto (sem ligação?). Preenche os dados à mão.',
+      };
     }
-
-    const apiCategory = apiProduct.category || apiProduct.categories;
-    if (apiCategory) {
-      newItemCategory.value = apiCategory;
-    }
-
-    editingId.value = null;
-    await handleAddItem();
-
-  } catch (error) {
-    alert("Erro ao procurar o produto lido pela câmara.");
   } finally {
     isLoading.value = false;
+    formSection.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -285,6 +316,19 @@ async function handleScan(barcode) {
           role="status"
         >
           A procurar o produto…
+        </p>
+
+        <p
+          v-if="lookupResult"
+          data-testid="lookup-result"
+          :data-status="lookupResult.status"
+          role="status"
+          :class="[
+            'mb-4 rounded-xl px-3 py-2 text-sm font-medium',
+            lookupResult.status === 'found' ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-900',
+          ]"
+        >
+          {{ lookupResult.text }}
         </p>
 
         <!-- FORMULÁRIO -->
@@ -422,9 +466,36 @@ async function handleScan(barcode) {
       <section class="order-3" aria-labelledby="pantry-list-title">
         <div class="mb-3 flex items-baseline justify-between gap-3 px-1">
           <h2 id="pantry-list-title" class="m-0 text-xl font-bold text-gray-900">Na despensa</h2>
-          <span v-if="pantryItems.length" class="tabular text-sm font-medium text-gray-500">
-            {{ pantryItems.length }} {{ pantryItems.length === 1 ? 'produto' : 'produtos' }}
+          <span v-if="pantryItems.length" class="tabular text-sm font-medium text-gray-500" data-testid="pantry-count">
+            {{ visibleItems.length }} {{ visibleItems.length === 1 ? 'produto' : 'produtos' }}
           </span>
+        </div>
+
+        <!-- US-04: filtrar por categoria -->
+        <div
+          v-if="pantryItems.length"
+          class="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1"
+          role="group"
+          aria-label="Filtrar por categoria"
+          data-testid="category-filter"
+        >
+          <button
+            v-for="cat in ['all', ...pantryCategories]"
+            :key="cat"
+            type="button"
+            data-testid="category-filter-option"
+            :data-category="cat"
+            :aria-pressed="categoryFilter === cat"
+            :class="[
+              'h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors',
+              categoryFilter === cat
+                ? 'bg-green-700 text-white'
+                : 'border border-gray-200 bg-surface text-gray-600 hover:border-gray-300 hover:text-gray-900',
+            ]"
+            @click="categoryFilter = cat"
+          >
+            {{ cat === 'all' ? 'Todas' : cat }}
+          </button>
         </div>
 
         <ul class="m-0 flex list-none flex-col gap-2 p-0" data-testid="pantry-list">
@@ -440,7 +511,7 @@ async function handleScan(barcode) {
             A tua despensa está vazia. Adiciona o primeiro produto no formulário.
           </li>
           <li
-            v-for="item in pantryItems"
+            v-for="item in visibleItems"
             :key="item.id"
             data-testid="pantry-item"
             :data-name="item.name"
@@ -490,11 +561,37 @@ async function handleScan(barcode) {
             </div>
 
             <span
+              v-if="confirmingRemoveId !== item.id"
               data-testid="pantry-item-qty"
               class="tabular shrink-0 whitespace-nowrap rounded-lg bg-green-50 px-2.5 py-1 text-sm font-bold text-green-800 ring-1 ring-green-200"
             >{{ item.quantity }} {{ item.unit }}</span>
 
-            <div class="flex shrink-0 items-center">
+            <div
+              v-if="confirmingRemoveId === item.id"
+              class="flex shrink-0 items-center gap-1.5"
+              role="group"
+              :aria-label="`Remover ${item.name}?`"
+              data-testid="remove-confirmation"
+            >
+              <span class="text-sm font-semibold text-red-700">Remover?</span>
+              <button
+                type="button"
+                data-testid="btn-cancel-remove"
+                class="h-9 rounded-full px-3 text-sm font-semibold text-gray-600 hover:bg-gray-100"
+                @click="confirmingRemoveId = null"
+              >
+                Não
+              </button>
+              <button
+                type="button"
+                data-testid="btn-confirm-remove"
+                class="h-9 rounded-full bg-red-600 px-3 text-sm font-semibold text-white hover:bg-red-500"
+                @click="removeItem(item.id)"
+              >
+                Sim
+              </button>
+            </div>
+            <div v-else class="flex shrink-0 items-center">
               <button
                 type="button"
                 @click="startEdit(item)"
@@ -507,7 +604,7 @@ async function handleScan(barcode) {
               </button>
               <button
                 type="button"
-                @click="removeItem(item.id)"
+                @click="confirmingRemoveId = item.id"
                 data-testid="btn-remove-item"
                 class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-red-100 hover:text-red-700"
                 title="Remover item"

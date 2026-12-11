@@ -13,6 +13,7 @@
       <button 
         @click="startScanner" 
         v-if="!isScanning"
+        data-testid="btn-start-camera"
         class="btn-primary"
       >
         Iniciar Câmara

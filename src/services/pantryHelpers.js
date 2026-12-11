@@ -13,25 +13,32 @@ export function parseQuantity(text) {
   return { quantity, unit }
 }
 
+// Palavras das categorias do Open Food Facts -> categorias da app.
+// Cada entrada aceita os nomes em inglês (antigos) e os nomes em português (atuais).
 const CATEGORY_KEYWORDS = [
-  ['Dairy', ['dairies', 'milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream']],
-  ['Beverages', ['beverages', 'drinks', 'water', 'juice', 'soda']],
-  ['Meat & Fish', ['meat', 'fish', 'seafood', 'sausage', 'ham', 'poultry']],
-  ['Fruits & Vegetables', ['fruit', 'vegetable', 'salad']],
-  ['Grains & Pasta', ['cereal', 'pasta', 'rice', 'bread', 'flour', 'biscuit']],
-  ['Frozen', ['frozen']],
-  ['Canned & Jarred', ['canned', 'preserved', 'jar']],
-  ['Spices & Condiments', ['spice', 'sauce', 'condiment', 'oil', 'vinegar', 'salt']],
+  [['Dairy', 'Laticínios'], ['dairies', 'milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream']],
+  [['Beverages', 'Bebidas'], ['beverages', 'drinks', 'water', 'juice', 'soda']],
+  [['Meat & Fish', 'Carne'], ['meat', 'fish', 'seafood', 'sausage', 'ham', 'poultry']],
+  [['Fruits & Vegetables', 'Fruta'], ['fruit']],
+  [['Fruits & Vegetables', 'Vegetais'], ['vegetable', 'salad']],
+  [['Grains & Pasta', 'Cereais'], ['cereal', 'pasta', 'rice', 'bread', 'flour', 'biscuit']],
+  [['Snacks'], ['snack', 'chips', 'crisps', 'chocolate', 'confectioner']],
+  [['Frozen'], ['frozen']],
+  [['Canned & Jarred'], ['canned', 'preserved', 'jar']],
+  [['Spices & Condiments'], ['spice', 'sauce', 'condiment', 'oil', 'vinegar', 'salt']],
 ]
 
 export function guessCategory(productCategory, available = []) {
   const text = String(productCategory ?? '').toLowerCase()
-  for (const [category, words] of CATEGORY_KEYWORDS) {
-    if (words.some((w) => text.includes(w)) && (available.length === 0 || available.includes(category))) {
-      return category
-    }
+  for (const [names, words] of CATEGORY_KEYWORDS) {
+    if (!words.some((w) => text.includes(w))) continue
+    if (available.length === 0) return names[0]
+    const match = names.find((n) => available.includes(n))
+    if (match) return match
   }
-  return available.includes('Other') || available.length === 0 ? 'Other' : available[0]
+  if (available.length === 0 || available.includes('Other')) return 'Other'
+  if (available.includes('Outro')) return 'Outro'
+  return available[0]
 }
 
 export function validateItem(item) {

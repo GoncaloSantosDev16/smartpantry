@@ -11,7 +11,8 @@ import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 
 /**
- * US-03 / US-04 — Pantry management (add, validate, edit, cancel, remove).
+ * US-03 / US-04 — Pantry management (add, validate, edit, cancel, remove with
+ * confirmation, filter by category).
  *
  * Os elementos são localizados pelos data-testid da HomeView.
  * O browser é aberto e fechado pelo Hooks.groovy; o onboarding vem do OnboardingSteps
@@ -51,6 +52,20 @@ public class PantryManagementSteps {
         Suporte.escreverCampo('item-expiration', LocalDate.now().plusDays(30).toString())
         Suporte.clicar(Suporte.porTestId('btn-add-item'))
         Suporte.esperarPresente(nameInList(name))
+    }
+
+    @Given("^the pantry has the product \"([^\"]*)\" in the category \"([^\"]*)\"\$")
+    public void pantryHasProductInCategory(String name, String category) {
+        waitForForm()
+        Suporte.escreverCampo('input-name', name)
+        Suporte.escreverCampo('input-category', category)
+        Suporte.escreverCampo('item-expiration', LocalDate.now().plusDays(30).toString())
+        Suporte.clicar(Suporte.porTestId('btn-add-item'))
+        Suporte.esperarPresente(nameInList(name))
+        String shown = Suporte.texto(itemAction(name, 'pantry-item-category'))
+        if (shown != category) {
+            Suporte.falhar("'" + name + "' devia ficar na categoria '" + category + "' e ficou em '" + shown + "'.")
+        }
     }
 
     // ----------------------------------------------------------------- When
@@ -97,6 +112,37 @@ public class PantryManagementSteps {
         WebUI.waitForElementPresent(Suporte.porTestId('btn-cancel-edit'), Suporte.ESPERA)
     }
 
+    // US-04: remover pede confirmação
+    @When("^I ask to remove the product \"([^\"]*)\"\$")
+    public void askToRemove(String name) {
+        Suporte.clicar(itemAction(name, 'btn-remove-item'))
+    }
+
+    @When("^I confirm the removal\$")
+    public void confirmRemoval() {
+        Suporte.clicar(Suporte.porTestId('btn-confirm-remove'))
+    }
+
+    @When("^I cancel the removal\$")
+    public void cancelRemoval() {
+        Suporte.clicar(Suporte.porTestId('btn-cancel-remove'))
+        WebUI.verifyElementNotPresent(Suporte.porTestId('remove-confirmation'), Suporte.ESPERA)
+    }
+
+    // US-04: filtro por categoria ("Todas" mostra tudo)
+    @When("^I filter the pantry by the category \"([^\"]*)\"\$")
+    public void filterByCategory(String category) {
+        String valor = category == 'Todas' ? 'all' : category
+        Suporte.clicar(Suporte.porCss("[data-testid='category-filter-option'][data-category='" + valor + "']"))
+        Object ativo = WebUI.executeJavaScript('''
+            var b = document.querySelector("[data-testid='category-filter-option'][data-category='" + arguments[0] + "']")
+            return !!b && b.getAttribute('aria-pressed') === 'true'
+        ''', [valor])
+        if (ativo != true) {
+            Suporte.falhar("O filtro '" + category + "' não ficou ativo.")
+        }
+    }
+
     @When("^I cancel the edit\$")
     public void cancelEdit() {
         Suporte.clicar(Suporte.porTestId('btn-cancel-edit'))
@@ -119,9 +165,16 @@ public class PantryManagementSteps {
         }
     }
 
-    @Then("^the pantry no longer lists the product \"([^\"]*)\"\$")
+    @Then("^the pantry (?:no longer lists|does not list) the product \"([^\"]*)\"(?: yet)?\$")
     public void pantryNoLongerLists(String name) {
         WebUI.verifyElementNotPresent(nameInList(name), Suporte.ESPERA)
+    }
+
+    @Then("^I am asked to confirm the removal of \"([^\"]*)\"\$")
+    public void askedToConfirmRemoval(String name) {
+        Suporte.esperarPresente(itemAction(name, 'remove-confirmation'))
+        // Ainda não foi removido: só depois de confirmar
+        Suporte.esperarPresente(nameInList(name))
     }
 
     @Then("^I see an error saying the expiry date is required\$")

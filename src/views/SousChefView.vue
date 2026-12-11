@@ -11,6 +11,7 @@ import { useRecipeGenerator } from '@/composables/useRecipeGenerator'
 import { expiringLeftoverIds, expiryLabel, expiryTone, sortLeftovers, toLeftoverIngredients } from '@/services/sousChef'
 import GenAIStatus from '@/components/GenAIStatus.vue'
 import PersonalFiltersToggle from '@/components/PersonalFiltersToggle.vue'
+import ShoppingListAccess from '@/components/ShoppingListAccess.vue'
 
 const router = useRouter()
 const pantry = usePantryStore()
@@ -73,9 +74,12 @@ const toneClass = {
 
 <template>
   <div class="mx-auto max-w-5xl px-4 pt-5 text-gray-800 sm:px-6 md:pt-8" data-testid="sous-chef-view">
-    <header class="mb-6 md:mb-8">
-      <h1 class="page-title">Sous-Chef</h1>
-      <p class="page-subtitle">Escolhe as sobras e cria uma receita original.</p>
+    <header class="mb-6 flex items-start justify-between gap-4 md:mb-8">
+      <div class="min-w-0">
+        <h1 class="page-title">Sous-Chef</h1>
+        <p class="page-subtitle">Escolhe as sobras e cria uma receita original.</p>
+      </div>
+      <ShoppingListAccess />
     </header>
 
     <div class="mb-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-start">
